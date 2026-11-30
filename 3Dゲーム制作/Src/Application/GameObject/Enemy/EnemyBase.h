@@ -20,7 +20,6 @@ public:
 	void Update() override;
 	void PostUpdate() override;
 	void DrawLit() override;
-	void DrawSprite() override;
 	void GenerateDepthMapFromLight() override;
 
 	//---------------------------------------
@@ -155,12 +154,6 @@ public:
 
 	// チュートリアル攻撃を回避成功で終了したか
 	bool m_tutorialAttackFinished = false;
-
-	//==============================================================
-	// 死亡
-	//==============================================================
-
-	bool m_isDying = false;
 
 private:
 	//==============================================================

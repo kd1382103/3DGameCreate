@@ -73,7 +73,7 @@ void EnemyBaseStateMove::Update(EnemyBase& owner)
 
 	// 自分が出現中・死亡中・ゲーム終了状態なら回避しない
 	if (owner.IsResolving() ||
-		owner.m_isDying ||
+		owner.IsDying() ||
 		owner.m_isGameEnd)
 	{
 		return;
@@ -97,7 +97,7 @@ void EnemyBaseStateMove::Update(EnemyBase& owner)
 
 		// 出現中・死亡中・ゲーム終了状態の敵は除外
 		if (other->IsResolving() ||
-			other->m_isDying ||
+			other->IsDying() ||
 			other->m_isGameEnd)
 		{
 			continue;

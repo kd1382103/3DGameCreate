@@ -215,52 +215,18 @@ void EnemyBase::PostUpdate()
 //==============================================================
 void EnemyBase::DrawLit()
 {
-	if (!m_model)
-	{
-		return;
-	}
-
-	//========================================
-	// 視錐台カリング
-	//========================================
-	if (!m_isDying && !IsInCameraView())
-	{
-		return;
-	}
-
-	if (m_isResolving || m_isDying)
-	{
-		KdShaderManager::Instance().m_StandardShader.SetDissolve(
-			m_resolveDissolve,
-			&m_resolveEdgeRange,
-			&m_resolveEmissive
-		);
-
-		KdShaderManager::Instance().m_StandardShader.DrawModel(
-			*m_model,
-			m_mWorld,
-			{ 0.6f, 0.8f, 1.0f, 1.0f }
-		);
-
-		return;
-	}
-
-	KdShaderManager::Instance().m_StandardShader.DrawModel(
-		*m_model,
-		m_mWorld,
-		{ 0.6f, 0.8f, 1.0f, 1.0f }
+	DrawModelCommon(
+		m_isDying,
+		m_isResolving,
+		m_resolveDissolve,
+		&m_resolveEdgeRange,
+		&m_resolveEmissive
 	);
 }
 
 void EnemyBase::GenerateDepthMapFromLight()
 {
 	GenerateDepthMapFromLightCommon(m_isDying);
-}
-
-void EnemyBase::DrawSprite()
-{
-	if (m_isResolving || m_isDying)return;
-	DrawWorldUI();
 }
 
 //==============================================================

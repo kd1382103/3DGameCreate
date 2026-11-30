@@ -183,79 +183,28 @@ void BossBase::PostUpdate()
 
 void BossBase::DrawLit()
 {
-	if (!m_model) return;
-
-	//==========================================================
-	// 視錐台カリング
-	//==========================================================
-	if (!m_isDying && !IsInCameraView())
-	{
-		return;
-	}
-
-	//========================================
 	// 死亡演出
-	//========================================
 	if (m_isDying)
 	{
-		KdShaderManager::Instance()
-			.m_StandardShader.SetDissolve(
-				m_deathDissolve,
-				&m_deathEdgeRange,
-				&m_deathEmissive
-			);
-
-		KdShaderManager::Instance()
-			.m_StandardShader.DrawModel(
-				*m_model,
-				m_mWorld,
-				{ 0.6f, 0.35f, 1.0f, 1.0f }
-			);
-
-		return;
-	}
-
-	//========================================
-	// 出現演出
-	//========================================
-	if (m_isResolving)
-	{
-		KdShaderManager::Instance()
-			.m_StandardShader.SetDissolve(
-				m_resolveDissolve,
-				&m_resolveEdgeRange,
-				&m_resolveEmissive
-			);
-
-		KdShaderManager::Instance()
-			.m_StandardShader.DrawModel(
-				*m_model,
-				m_mWorld,
-				{ 0.6f, 0.35f, 1.0f, 1.0f }
-			);
-
-		return;
-	}
-
-	//========================================
-	// 通常描画
-	//========================================
-	KdShaderManager::Instance()
-		.m_StandardShader.DrawModel(
-			*m_model,
-			m_mWorld,
-			{ 0.6f, 0.35f, 1.0f, 1.0f }
+		DrawModelCommon(
+			m_isDying,
+			m_isResolving,
+			m_deathDissolve,
+			&m_deathEdgeRange,
+			&m_deathEmissive
 		);
-}
 
-//==============================================================
-// 描画
-//==============================================================
-void BossBase::DrawSprite()
-{
-	if (m_isDying || m_isResolving) return;
+		return;
+	}
 
-	DrawWorldUI();
+	// 出現演出・通常描画
+	DrawModelCommon(
+		m_isDying,
+		m_isResolving,
+		m_resolveDissolve,
+		&m_resolveEdgeRange,
+		&m_resolveEmissive
+	);
 }
 
 void BossBase::GenerateDepthMapFromLight()

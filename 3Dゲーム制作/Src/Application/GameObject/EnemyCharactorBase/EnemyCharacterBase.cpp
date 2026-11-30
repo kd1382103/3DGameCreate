@@ -709,6 +709,56 @@ void EnemyCharacterBase::ResetDeathCommon()
 	SetHPGaugeVisible(false);
 }
 
+//---------------------------------------
+// モデル描画共通部分
+//---------------------------------------
+void EnemyCharacterBase::DrawModelCommon(
+	bool isDying,
+	bool isResolving,
+	float dissolve,
+	const float* edgeRange,
+	const Math::Vector3* emissive
+)
+{
+	if (!m_model)
+	{
+		return;
+	}
+
+	// 視錐台カリング
+	if (!isDying && !IsInCameraView())
+	{
+		return;
+	}
+
+	// 死亡・出現演出
+	if (isDying || isResolving)
+	{
+		KdShaderManager::Instance()
+			.m_StandardShader.SetDissolve(
+				dissolve,
+				edgeRange,
+				emissive
+			);
+
+		KdShaderManager::Instance()
+			.m_StandardShader.DrawModel(
+				*m_model,
+				m_mWorld,
+				{ 1.0f, 1.0f, 1.0f, 1.0f }
+			);
+
+		return;
+	}
+
+	// 通常描画
+	KdShaderManager::Instance()
+		.m_StandardShader.DrawModel(
+			*m_model,
+			m_mWorld,
+			{ 1.0f, 1.0f, 1.0f, 1.0f }
+		);
+}
 
 //==============================================================
 // 攻撃判定
@@ -767,4 +817,9 @@ void EnemyCharacterBase::DoAttackHitCheck(float range, bool checkHitStop)
 	player->Damage(m_attackDamage, false, false, 1.0f);
 
 	m_attackHitOnce = true;
+}
+
+void EnemyCharacterBase::DrawSprite()
+{
+	DrawWorldUI();
 }

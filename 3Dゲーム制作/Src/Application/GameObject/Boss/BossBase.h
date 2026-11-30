@@ -31,7 +31,6 @@ public:
 	void Update() override;
 	void PostUpdate() override;
 	void DrawLit() override;
-	void DrawSprite() override;
 	void GenerateDepthMapFromLight() override;
 
 	//==============================================================
@@ -68,11 +67,6 @@ public:
 	bool IsDeathPending() const
 	{
 		return m_isDeathPending;
-	}
-
-	bool IsDying() const
-	{
-		return m_isDying;
 	}
 
 	bool IsHPZero() const
@@ -148,8 +142,6 @@ private:
 	//==============================================================
 	// Death（死亡演出）
 	//==============================================================
-
-	bool m_isDying = false;
 
 	// Deathアニメーション終了後のディゾルブ中か
 	bool m_isDeathDissolving = false;

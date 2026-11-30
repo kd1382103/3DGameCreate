@@ -107,7 +107,12 @@ public:
 	//==============================================================
 	void DoAttackHitCheck(float range, bool checkHitStop);
 
+	//==============================================================
+	// UI描画
+	//==============================================================
+	void DrawSprite() override;
 
+	bool IsDying() const { return m_isDying; }
 	bool IsAttacking() const { return m_isAttacking; }
 	bool IsResolving() const { return m_isResolving; }
 
@@ -154,6 +159,20 @@ protected:
 	// 死亡時の初期化
 	//==============================================================
 	void ResetDeathCommon();
+
+	//==============================================================
+	// モデル描画
+	//==============================================================
+	void DrawModelCommon(
+		bool isDying,
+		bool isResolving,
+		float dissolve,
+		const float* edgeRange,
+		const Math::Vector3* emissive
+	);
+
+	bool m_isDying = false;
+
 public:
 
 	// モデル・アニメーション
