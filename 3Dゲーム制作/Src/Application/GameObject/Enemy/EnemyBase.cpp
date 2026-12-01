@@ -13,12 +13,7 @@ void EnemyBase::Init()
 {
 	m_animator = KdAnimator();
 
-	// HPゲージ
-	InitHPGauge();
-
-	// 3D空間上に出すUI
-	InitWorldUI();
-
+	InitCommonUI();
 	stateMachine = std::make_shared<StateMachine<EnemyBase>>();
 
 	stateMachine->ChangeStateImmediate(
@@ -93,17 +88,7 @@ void EnemyBase::Update()
 	//========================================
 	// ヒットストップ
 	//========================================
-	if (m_hitStopTimer > 0.0f)
-	{
-		m_hitStopTimer -= scaledFrameScale;
-
-		if (m_hitStopTimer > 0.0f)
-		{
-			return;
-		}
-
-		m_hitStopTimer = 0.0f;
-	}
+	if (UpdateHitStop(scaledFrameScale)) { return; }
 
 	//========================================
 	// ステート
@@ -222,11 +207,6 @@ void EnemyBase::DrawLit()
 		&m_resolveEdgeRange,
 		&m_resolveEmissive
 	);
-}
-
-void EnemyBase::GenerateDepthMapFromLight()
-{
-	GenerateDepthMapFromLightCommon(m_isDying);
 }
 
 //==============================================================
@@ -371,7 +351,11 @@ void EnemyBase::StartDeath()
 		return;
 	}
 
-	m_isDying = true;
+	//==========================================================
+	// 共通死亡開始処理
+	//==========================================================
+	BeginDeathCommon();
+
 	m_isDeathAnimationEnd = false;
 
 	//==========================================================
@@ -386,16 +370,6 @@ void EnemyBase::StartDeath()
 	m_isTutorialAttack = false;
 	m_tutorialAttackFinished = false;
 	m_canAttack = false;
-
-	//==========================================================
-	// 死亡処理
-	//==========================================================
-	ResetDeathCommon();
-
-	//==========================================================
-	// 死亡アニメーション
-	//==========================================================
-	PlayAnimationAuto("Death", false);
 }
 
 void EnemyBase::UpdateDebug()

@@ -12,11 +12,7 @@ void BossBase::Init()
 {
 	m_animator = KdAnimator();
 
-	// HPゲージ
-	InitHPGauge();
-
-	// 3D空間上に出すUI
-	InitWorldUI();
+	InitCommonUI();
 
 	// Boss専用ステートマシン
 	stateMachine =
@@ -111,16 +107,9 @@ void BossBase::Update()
 	//========================================
 	// ヒットストップ
 	//========================================
-	if (m_hitStopTimer > 0.0f)
+	if (UpdateHitStop(dt))
 	{
-		m_hitStopTimer -= dt;
-
-		if (m_hitStopTimer > 0.0f)
-		{
-			return;
-		}
-
-		m_hitStopTimer = 0.0f;
+		return;
 	}
 
 	//========================================
@@ -205,11 +194,6 @@ void BossBase::DrawLit()
 		&m_resolveEdgeRange,
 		&m_resolveEmissive
 	);
-}
-
-void BossBase::GenerateDepthMapFromLight()
-{
-	GenerateDepthMapFromLightCommon(m_isDying);
 }
 
 //==============================================================
@@ -317,7 +301,10 @@ void BossBase::StartDeath()
 	// 死亡演出の待機を解除
 	m_isDeathPending = false;
 
-	m_isDying = true;
+	//==========================================================
+	// 共通死亡開始処理
+	//==========================================================
+	BeginDeathCommon();
 
 	// 死亡演出の開始時は爆発・消滅演出を停止
 	m_isDeathEffectPaused = true;
@@ -332,10 +319,6 @@ void BossBase::StartDeath()
 	m_attackHitOnce = true;
 	m_attackSEPlayed = false;
 
-	ResetDeathCommon();
-
-	// 死亡アニメーションを再生
-	PlayAnimationAuto("Death", false);
 }
 
 //==============================================================
@@ -394,6 +377,11 @@ void BossBase::UpdateDeath(float frameScale)
 		EffectManager::Instance().Play(
 			EffectType::Explosion,
 			GetPos()
+		);
+
+		KdAudioManager::Instance().Play(
+			"Asset/Sounds/SE/Explosion.wav",
+			SoundType::SE
 		);
 
 		// 爆発に合わせてディゾルブ開始

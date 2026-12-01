@@ -34,6 +34,9 @@ void Player::Init()
 		m_hpGauge->SetMode(HPGauge::GaugeMode::Screen);
 	}
 
+	m_angleY = DirectX::XM_PI;
+	//DirectX::XM_PIは180度をラジアンで表した値
+	
 	// ステートマシン初期化
 	stateMachine = std::make_shared<StateMachine<Player>>();
 	stateMachine->ChangeStateImmediate(std::make_unique<PlayerStateIdle>(), *this);
@@ -52,7 +55,11 @@ void Player::Update()
 			.GetFrameScale();
 
 		// 死亡アニメーションを進める
-		UpdateAnimation(frameScale);
+		AdvanceModelAnimation(
+			m_animator,
+			m_model,
+			frameScale
+		);
 
 		//---------------------------------------
 		// Deathアニメーション終了
@@ -95,7 +102,11 @@ void Player::Update()
 		m_ultimateOnce = false;
 
 		// 現在設定されている待機アニメーションだけ進める
-		UpdateAnimation(frameScale);
+		AdvanceModelAnimation(
+			m_animator,
+			m_model,
+			frameScale
+		);
 
 		return;
 	}
@@ -146,7 +157,11 @@ void Player::Update()
 		m_ultimateOnce = false;
 
 		// アニメーションだけ進める
-		UpdateAnimation(scaledFrameScale);
+		AdvanceModelAnimation(
+			m_animator,
+			m_model,
+			scaledFrameScale
+		);
 
 		// ステート更新
 		stateMachine->Update(*this);
@@ -167,7 +182,11 @@ void Player::Update()
 	//========================================
 	// アニメーション
 	//========================================
-	UpdateAnimation(scaledFrameScale);
+	AdvanceModelAnimation(
+		m_animator,
+		m_model,
+		scaledFrameScale
+	);
 
 	//========================================
 	// 重力
@@ -401,15 +420,6 @@ void Player::UpdateMovementInput()
 		);
 
 	m_dir.Normalize();
-}
-
-void Player::UpdateAnimation(float dt)
-{
-	AdvanceModelAnimation(
-		m_animator,
-		m_model,
-		dt
-	);
 }
 
 void Player::UpdateUIGauge()
@@ -666,95 +676,14 @@ void Player::PostUpdate()
 	// 地面判定（レイ）
 	//================================================================================
 	{
-		KdCollider::RayInfo ray;
-		ray.m_type = KdCollider::TypeGround;
-
-		ray.m_pos = m_nowPos;
-
-		static const float enableStepHigh = 0.2f;
-		ray.m_pos.y += enableStepHigh;
-
-		ray.m_dir = { 0, -1, 0 };
-		ray.m_range = enableStepHigh + m_gravity;
-
-		std::list<KdCollider::CollisionResult> retRayList;
-		for (auto& obj : SceneManager::Instance().GetObjList())
-		{
-			obj->Intersects(ray, &retRayList);
-		}
-
-		bool hit = false;
-		float maxOverLap = 0;
-		Math::Vector3 hitPos = {};
-
-		for (auto& ret : retRayList)
-		{
-			if (maxOverLap < ret.m_overlapDistance)
-			{
-				maxOverLap = ret.m_overlapDistance;
-				hitPos = ret.m_hitPos;
-				hit = true;
-			}
-		}
-
-		if (hit)
-		{
-			m_nowPos.y = hitPos.y;
-			m_gravity = 0.0f;
-		}
+		GroundCollisionCheck();
 	}
 
 	//================================================================================
 	// 壁判定（カプセル）
 	//================================================================================
 	{
-		float maxOverlap = 0.0f;
-		Math::Vector3 bestDir = Math::Vector3::Zero;
-		bool hit = false;
-
-		KdCollider::CapsuleInfo capsule;
-		capsule.m_type = KdCollider::TypeBump;
-		capsule.m_radius = 0.3f;
-		capsule.m_start = m_nowPos + Math::Vector3(0, 0.5f, 0);
-		capsule.m_end = m_nowPos + Math::Vector3(0, 1.5f, 0);
-		capsule.m_ownerWorld = m_mWorld;
-
-		std::list<KdCollider::CollisionResult> retCapsuleList;
-		for (auto& obj : SceneManager::Instance().GetObjList())
-		{
-			obj->Intersects(capsule, &retCapsuleList);
-		}
-
-		for (auto& ret : retCapsuleList)
-		{
-			if (ret.m_overlapDistance > maxOverlap)
-			{
-				maxOverlap = ret.m_overlapDistance;
-
-				Math::Vector3 dir = ret.m_hitNDir;
-				dir.y = 0;
-
-				if (dir.LengthSquared() > 0.00001f)
-				{
-					dir.Normalize();
-				}
-				else
-				{
-					Math::Vector3 fallback = ret.m_hitDir;
-					fallback.y = 0;
-					fallback.Normalize();
-					dir = fallback;
-				}
-
-				bestDir = dir;
-				hit = true;
-			}
-		}
-
-		if (hit)
-		{
-			m_nowPos += bestDir * (maxOverlap * 0.9f);
-		}
+		WallCollisionCheck();
 	}
 
 	// 敵との接触判定
@@ -763,10 +692,7 @@ void Player::PostUpdate()
 	//================================================================================
 	// ワールド行列更新
 	//================================================================================
-	Math::Matrix rotMat = Math::Matrix::CreateRotationY(m_angleY);
-	Math::Matrix transMat = Math::Matrix::CreateTranslation(m_nowPos);
-
-	m_mWorld = rotMat * transMat;
+	UpdateWorldMatrix();
 }
 
 void Player::DrawLit()
@@ -1555,18 +1481,6 @@ void Player::Heal(float amount)
 
 	//今回はKdGameObjectからPlayerに変換しないといけないためstatic_pointer_castを使用
 	//変換するにあたって自分のポインタを渡す必要があるためshared_from_this()を使用
-}
-
-void Player::PlayAnimationAuto(const std::string& animName, bool loop)
-{
-	if (!m_model) return;
-
-	auto anim = m_model->GetAnimation(animName);
-
-	if (anim)
-	{
-		m_animator.SetAnimation(anim, loop);
-	}
 }
 
 Math::Vector3 Player::GetSwordBasePos() const

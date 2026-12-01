@@ -8,32 +8,29 @@ class HPGauge;
 class GameScene;
 
 // EnemyBaseとBossBaseの共通基底クラス
-class EnemyCharacterBase : public BaseObject
+class CharacterBase : public BaseObject
 {
 public:
-	EnemyCharacterBase() = default;
-	virtual ~EnemyCharacterBase() {}
+	CharacterBase() = default;
+	virtual ~CharacterBase() {}
 
 	//==============================================================
 	// 共通UI初期化
 	//==============================================================
-	void InitHPGauge();
-	void InitWorldUI();
-
+	void InitCommonUI();
+	
 	//==============================================================
 	// 深度マップ描画
 	//==============================================================
-	void GenerateDepthMapFromLightCommon(bool isDying);
-
-	//==============================================================
-	// 攻撃予知アイコン位置
-	//==============================================================
-	void UpdatePreAttackPosition();
+	void GenerateDepthMapFromLight()override;
 
 	//==============================================================
 	// ワールド行列・UI位置更新
 	//==============================================================
 	void UpdateWorldMatrixAndUI();
+
+	// ワールド行列更新
+	void UpdateWorldMatrix();
 
 	//==============================================================
 	// 地面・壁判定
@@ -156,11 +153,6 @@ protected:
 	void UpdateResolveCommon(float frameScale);
 
 	//==============================================================
-	// 死亡時の初期化
-	//==============================================================
-	void ResetDeathCommon();
-
-	//==============================================================
 	// モデル描画
 	//==============================================================
 	void DrawModelCommon(
@@ -170,6 +162,16 @@ protected:
 		const float* edgeRange,
 		const Math::Vector3* emissive
 	);
+
+	//==============================================================
+	// ヒットストップ更新
+	//==============================================================
+	bool UpdateHitStop(float dt);
+
+	//==============================================================
+	// 死亡開始共通処理
+	//==============================================================
+	void BeginDeathCommon();
 
 	bool m_isDying = false;
 

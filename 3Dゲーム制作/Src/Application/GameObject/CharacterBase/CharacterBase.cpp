@@ -1,4 +1,4 @@
-﻿#include "EnemyCharacterBase.h"
+﻿#include "CharacterBase.h"
 
 #include <Application/GameObject/Camera/CameraBase.h>
 #include <Application/GameObject/Player/Player/Player.h>
@@ -14,7 +14,7 @@
 // アニメーション
 //==============================================================
 
-void EnemyCharacterBase::PlayAnimationAuto(
+void CharacterBase::PlayAnimationAuto(
 	const std::string& animName,
 	bool loop)
 {
@@ -29,19 +29,16 @@ void EnemyCharacterBase::PlayAnimationAuto(
 }
 
 //==============================================================
-// UI初期化・表示
+// 共通UI初期化・表示
 //==============================================================
-//HPゲージ初期化
-void EnemyCharacterBase::InitHPGauge()
+void CharacterBase::InitCommonUI()
 {
+	// HPゲージ
 	m_hpGauge = std::make_shared<HPGauge>();
 	m_hpGauge->Init();
 	m_hpGauge->SetMode(HPGauge::GaugeMode::World);
-}
 
-// ワールドUI初期化
-void EnemyCharacterBase::InitWorldUI()
-{
+	// 3D空間上に出すUI
 	m_preAttackPoly = std::make_shared<KdSquarePolygon>();
 	m_lockOnIcon = std::make_shared<KdSquarePolygon>();
 
@@ -59,7 +56,7 @@ void EnemyCharacterBase::InitWorldUI()
 }
 
 // HPゲージ表示
-void EnemyCharacterBase::SetHPGaugeVisible(bool visible)
+void CharacterBase::SetHPGaugeVisible(bool visible)
 {
 	if (m_hpGauge)
 	{
@@ -67,17 +64,19 @@ void EnemyCharacterBase::SetHPGaugeVisible(bool visible)
 	}
 }
 
+
+
 //==============================================================
 // 深度マップ描画
 //==============================================================
-void EnemyCharacterBase::GenerateDepthMapFromLightCommon(bool isDying)
+void CharacterBase::GenerateDepthMapFromLight()
 {
 	if (!m_model) return;
 
 	//==========================================================
 	// 視錐台カリング（影）
 	//==========================================================
-	if (!isDying && !IsInCameraView())
+	if (!m_isDying && !IsInCameraView())
 	{
 		return;
 	}
@@ -89,41 +88,67 @@ void EnemyCharacterBase::GenerateDepthMapFromLightCommon(bool isDying)
 		);
 }
 
-//==========================================================
-// 攻撃予知アイコン位置更新
-//==========================================================
-void EnemyCharacterBase::UpdatePreAttackPosition()
-{
-	if (!m_model) return;
-
-	const auto* headNode = m_model->FindNode("head");
-
-	if (headNode)
-	{
-		Math::Vector3 headPos =
-			Math::Vector3::Transform(
-				Math::Vector3::Zero,
-				headNode->m_worldTransform * m_mWorld);
-
-		headPos.y += 0.2f;
-
-		m_preAttackPos = headPos;
-	}
-	else
-	{
-		// Headノードがない場合は従来の位置
-		m_preAttackPos =
-			m_mWorld.Translation() +
-			Math::Vector3(0, 1.8f, 0);
-	}
-}
-
 //==============================================================
 // ワールド行列・UI位置更新
 //==============================================================
-void EnemyCharacterBase::UpdateWorldMatrixAndUI()
+void CharacterBase::UpdateWorldMatrixAndUI()
 {
-	// ワールド行列更新
+	UpdateWorldMatrix();
+
+	//==========================================================
+	// 攻撃予知アイコン位置更新
+	//==========================================================
+	if (m_model)
+	{
+		const auto* headNode =
+			m_model->FindNode("head");
+
+		if (headNode)
+		{
+			Math::Vector3 headPos =
+				Math::Vector3::Transform(
+					Math::Vector3::Zero,
+					headNode->m_worldTransform * m_mWorld
+				);
+
+			headPos.y += 0.2f;
+
+			m_preAttackPos = headPos;
+		}
+		else
+		{
+			// Headノードがない場合は従来の位置
+			m_preAttackPos =
+				m_mWorld.Translation() +
+				Math::Vector3(0, 1.8f, 0);
+		}
+	}
+
+	//==========================================================
+	// HPゲージ位置更新
+	//==========================================================
+	if (m_hpGauge)
+	{
+		Math::Vector3 worldPos =
+			m_mWorld.Translation();
+
+		m_hpGauge->SetWorldPos(
+			worldPos + Math::Vector3(0, 2.0f, 0)
+		);
+	}
+
+	//==========================================================
+	// ロックオン位置更新
+	//==========================================================
+	m_lockOnPos =
+		m_nowPos + Math::Vector3(0, 1.0f, 0);
+}
+
+//==============================================================
+// ワールド行列更新
+//==============================================================
+void CharacterBase::UpdateWorldMatrix()
+{
 	Math::Matrix rotMat =
 		Math::Matrix::CreateRotationY(m_angleY);
 
@@ -131,29 +156,11 @@ void EnemyCharacterBase::UpdateWorldMatrixAndUI()
 		Math::Matrix::CreateTranslation(m_nowPos);
 
 	m_mWorld = rotMat * transMat;
-
-	// 攻撃予知アイコン位置更新
-	UpdatePreAttackPosition();
-
-	// HPゲージ位置更新
-	if (m_hpGauge)
-	{
-		Math::Vector3 worldPos = m_mWorld.Translation();
-
-		m_hpGauge->SetWorldPos(
-			worldPos + Math::Vector3(0, 2.0f, 0)
-		);
-	}
-
-	// ロックオン位置更新
-	m_lockOnPos =
-		m_nowPos + Math::Vector3(0, 1.0f, 0);
 }
-
 //==========================================================
 // 地面判定
 //==========================================================
-void EnemyCharacterBase::GroundCollisionCheck()
+void CharacterBase::GroundCollisionCheck()
 {
 	Math::Vector3 groundPos = m_nowPos;
 	groundPos.y += 0.2f;
@@ -196,7 +203,7 @@ void EnemyCharacterBase::GroundCollisionCheck()
 //==========================================================
 // 壁判定
 //==========================================================
-void EnemyCharacterBase::WallCollisionCheck()
+void CharacterBase::WallCollisionCheck()
 {
 	float maxOverlap = 0.0f;
 	Math::Vector3 bestDir = Math::Vector3::Zero;
@@ -260,7 +267,7 @@ void EnemyCharacterBase::WallCollisionCheck()
 //==========================================================
 // ノックバック移動（障害物に当たったら壁沿いに滑る）
 //==========================================================
-void EnemyCharacterBase::NockBackCheck()
+void CharacterBase::NockBackCheck()
 {
 	if (m_hasPendingKnockBack)
 	{
@@ -399,7 +406,7 @@ void EnemyCharacterBase::NockBackCheck()
 //==============================================================
 // 視野角カリング
 //==============================================================
-bool EnemyCharacterBase::IsInCameraView() const
+bool CharacterBase::IsInCameraView() const
 {
 	auto cam = m_wpCamera.lock();
 
@@ -417,7 +424,7 @@ bool EnemyCharacterBase::IsInCameraView() const
 //==============================================================
 // スロー・重力の共通更新
 //==============================================================
-void EnemyCharacterBase::UpdateSlowAndGravity(float dt)
+void CharacterBase::UpdateSlowAndGravity(float dt)
 {
 	//========================================
 	// スロー更新
@@ -441,7 +448,7 @@ void EnemyCharacterBase::UpdateSlowAndGravity(float dt)
 //==============================================================
 // ダメージ共通部分(HP更新、フライテキスト、Hitエフェクト描画)
 //==============================================================
-void EnemyCharacterBase::CommonDamage(float dmg)
+void CharacterBase::CommonDamage(float dmg)
 {
 	//======================================
 	// ダメージ表示
@@ -504,7 +511,7 @@ void EnemyCharacterBase::CommonDamage(float dmg)
 //==============================================================
 // 予知・ロックオンUIの描画
 //==============================================================
-void EnemyCharacterBase::DrawWorldUI()
+void CharacterBase::DrawWorldUI()
 {
 	// 設定画面中は敵UIをすべて非表示
 	if (m_pGameScene && m_pGameScene->IsSettingOpen())
@@ -607,7 +614,7 @@ void EnemyCharacterBase::DrawWorldUI()
 	}
 }
 
-void EnemyCharacterBase::UpdateHPGauge()
+void CharacterBase::UpdateHPGauge()
 {
 	if (!m_hpGauge) return;
 
@@ -641,7 +648,7 @@ void EnemyCharacterBase::UpdateHPGauge()
 	m_hpGauge->SetGauge(m_hp, m_hpMax);
 }
 
-void EnemyCharacterBase::StartResolveCommon()
+void CharacterBase::StartResolveCommon()
 {
 	m_isResolving = true;
 	m_resolveTimer = 0.0f;
@@ -653,7 +660,7 @@ void EnemyCharacterBase::StartResolveCommon()
 	PlayAnimationAuto("Idel", true);
 }
 
-void EnemyCharacterBase::UpdateResolveCommon(float frameScale)
+void CharacterBase::UpdateResolveCommon(float frameScale)
 {
 	m_resolveTimer += frameScale;
 
@@ -676,43 +683,10 @@ void EnemyCharacterBase::UpdateResolveCommon(float frameScale)
 	}
 }
 
-void EnemyCharacterBase::ResetDeathCommon()
-{
-	//---------------------------------------
-	// 攻撃関連
-	//---------------------------------------
-	m_isAttacking = false;
-	m_attackHitOnce = false;
-	m_attackSEPlayed = false;
-
-	//---------------------------------------
-	// スロー
-	//---------------------------------------
-	m_isSlow = false;
-	m_slowTimer = 0.0f;
-
-	// 攻撃予知解除
-	m_preAttackActive = false;
-	m_preAttackAlpha = 0.0f;
-	m_preAttackTimer = 0.0f;
-
-	// プレイヤーのジャスト回避受付を終了
-	if (auto player = m_wpPlayer.lock())
-	{
-		player->m_canDodge = false;
-	}
-
-	// ロックオン解除
-	m_lockOnActive = false;
-
-	// HPゲージ非表示
-	SetHPGaugeVisible(false);
-}
-
 //---------------------------------------
 // モデル描画共通部分
 //---------------------------------------
-void EnemyCharacterBase::DrawModelCommon(
+void CharacterBase::DrawModelCommon(
 	bool isDying,
 	bool isResolving,
 	float dissolve,
@@ -740,18 +714,9 @@ void EnemyCharacterBase::DrawModelCommon(
 				edgeRange,
 				emissive
 			);
-
-		KdShaderManager::Instance()
-			.m_StandardShader.DrawModel(
-				*m_model,
-				m_mWorld,
-				{ 1.0f, 1.0f, 1.0f, 1.0f }
-			);
-
-		return;
 	}
 
-	// 通常描画
+	// モデル描画
 	KdShaderManager::Instance()
 		.m_StandardShader.DrawModel(
 			*m_model,
@@ -761,9 +726,84 @@ void EnemyCharacterBase::DrawModelCommon(
 }
 
 //==============================================================
+// ヒットストップ更新
+// true：ヒットストップ継続中
+// false：ヒットストップ終了、または未発生
+//==============================================================
+bool CharacterBase::UpdateHitStop(float dt)
+{
+	if (m_hitStopTimer <= 0.0f)
+	{
+		return false;
+	}
+
+	m_hitStopTimer -= dt;
+
+	if (m_hitStopTimer > 0.0f)
+	{
+		return true;
+	}
+
+	m_hitStopTimer = 0.0f;
+
+	return false;
+}
+
+//==============================================================
+// 死亡開始共通処理
+//==============================================================
+void CharacterBase::BeginDeathCommon()
+{
+	m_isDying = true;
+
+	//---------------------------------------
+	// 攻撃関連
+	//---------------------------------------
+	m_isAttacking = false;
+	m_attackHitOnce = false;
+	m_attackSEPlayed = false;
+
+	//---------------------------------------
+	// スロー解除
+	//---------------------------------------
+	m_isSlow = false;
+	m_slowTimer = 0.0f;
+
+	//---------------------------------------
+	// 攻撃予知解除
+	//---------------------------------------
+	m_preAttackActive = false;
+	m_preAttackAlpha = 0.0f;
+	m_preAttackTimer = 0.0f;
+
+	//---------------------------------------
+	// プレイヤーのジャスト回避受付を終了
+	//---------------------------------------
+	if (auto player = m_wpPlayer.lock())
+	{
+		player->m_canDodge = false;
+	}
+
+	//---------------------------------------
+	// ロックオン解除
+	//---------------------------------------
+	m_lockOnActive = false;
+
+	//---------------------------------------
+	// HPゲージ非表示
+	//---------------------------------------
+	SetHPGaugeVisible(false);
+
+	//---------------------------------------
+	// 死亡アニメーション
+	//---------------------------------------
+	PlayAnimationAuto("Death", false);
+}
+
+//==============================================================
 // 攻撃判定
 //==============================================================
-void EnemyCharacterBase::DoAttackHitCheck(float range, bool checkHitStop)
+void CharacterBase::DoAttackHitCheck(float range, bool checkHitStop)
 {
 	// ヒットストップ中は攻撃判定を行わない
 	if (checkHitStop && m_hitStopTimer > 0.0f)
@@ -819,7 +859,7 @@ void EnemyCharacterBase::DoAttackHitCheck(float range, bool checkHitStop)
 	m_attackHitOnce = true;
 }
 
-void EnemyCharacterBase::DrawSprite()
+void CharacterBase::DrawSprite()
 {
 	DrawWorldUI();
 }

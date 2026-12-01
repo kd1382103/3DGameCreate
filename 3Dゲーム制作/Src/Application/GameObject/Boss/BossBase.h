@@ -1,10 +1,10 @@
 ﻿#pragma once
-#include <Application/GameObject/EnemyCharactorBase/EnemyCharacterBase.h>
+#include <Application/GameObject/CharacterBase/CharacterBase.h>
 
 template <class T>
 class StateMachine;
 
-class BossBase : public EnemyCharacterBase
+class BossBase : public CharacterBase
 {
 public:
 	BossBase()
@@ -31,7 +31,6 @@ public:
 	void Update() override;
 	void PostUpdate() override;
 	void DrawLit() override;
-	void GenerateDepthMapFromLight() override;
 
 	//==============================================================
 	// Boss専用ダメージ
@@ -68,6 +67,8 @@ public:
 	{
 		return m_isDeathPending;
 	}
+
+	bool IsDying() const { return m_isDying; }
 
 	bool IsHPZero() const
 	{

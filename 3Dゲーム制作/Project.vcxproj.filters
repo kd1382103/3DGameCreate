@@ -238,7 +238,7 @@
     <Filter Include="Src\Application\GameObject\ScreenFade">
       <UniqueIdentifier>{63c3c372-9ecd-44ae-a8db-1f0a77dab050}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Src\Application\GameObject\EnemyCharactorBase">
+    <Filter Include="Src\Application\GameObject\CharacterBase">
       <UniqueIdentifier>{70281047-6697-4045-80fd-53e072f0cfc0}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
@@ -561,8 +561,8 @@
     <ClInclude Include="Src\Application\GameObject\ScreenFade\ScreenFade.h">
       <Filter>Src\Application\GameObject\ScreenFade</Filter>
     </ClInclude>
-    <ClInclude Include="Src\Application\GameObject\EnemyCharactorBase\EnemyCharacterBase.h">
-      <Filter>Src\Application\GameObject\EnemyCharactorBase</Filter>
+    <ClInclude Include="Src\Application\GameObject\CharacterBase\CharacterBase.h">
+      <Filter>Src\Application\GameObject\CharacterBase</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -845,8 +845,8 @@
     <ClCompile Include="Src\Application\GameObject\ScreenFade\ScreenFade.cpp">
       <Filter>Src\Application\GameObject\ScreenFade</Filter>
     </ClCompile>
-    <ClCompile Include="Src\Application\GameObject\EnemyCharactorBase\EnemyCharacterBase.cpp">
-      <Filter>Src\Application\GameObject\EnemyCharactorBase</Filter>
+    <ClCompile Include="Src\Application\GameObject\CharacterBase\CharacterBase.cpp">
+      <Filter>Src\Application\GameObject\CharacterBase</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

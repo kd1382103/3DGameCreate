@@ -1,5 +1,5 @@
 ﻿#pragma once
-#include <Application/GameObject/EnemyCharactorBase/EnemyCharacterBase.h>
+#include <Application/GameObject/CharacterBase/CharacterBase.h>
 
 class Player;
 class CameraBase;
@@ -9,7 +9,7 @@ class GameScene;
 template <class T>
 class StateMachine;
 
-class EnemyBase : public EnemyCharacterBase
+class EnemyBase : public CharacterBase
 {
 public:
 	EnemyBase() = default;
@@ -20,7 +20,6 @@ public:
 	void Update() override;
 	void PostUpdate() override;
 	void DrawLit() override;
-	void GenerateDepthMapFromLight() override;
 
 	//---------------------------------------
 	// 攻撃音

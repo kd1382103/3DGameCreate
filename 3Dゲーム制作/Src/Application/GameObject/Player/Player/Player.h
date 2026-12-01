@@ -1,5 +1,5 @@
 ﻿#pragma once
-#include <Application/GameObject/BaseObject/BaseObject.h>
+#include <Application/GameObject/CharacterBase/CharacterBase.h>
 
 class CameraBase;
 class HPGauge;
@@ -10,7 +10,7 @@ class ScoreManager;
 template <class T>
 class StateMachine;
 
-class Player : public BaseObject
+class Player : public CharacterBase
 {
 public:
 
@@ -35,7 +35,6 @@ public:
 
 	void UpdateInput();
 	void UpdateMovementInput();
-	void UpdateAnimation(float frameScale);
 	void UpdateUIGauge();
 	void UpdatePendingDamage();
 	void UpdateDodgeSlow(float frameScale);
@@ -63,18 +62,11 @@ public:
 	//========================================
 	// 基本設定
 	//========================================
-	void SetCamera(std::shared_ptr<CameraBase> camera) { m_wpCamera = camera; }
-
-	void SetPos(Math::Vector3 pos) { m_nowPos = pos; }
-
 	// クリア演出用：壁に沿って移動
 	void MoveWithWallSlide(const Math::Vector3& move);
 
 	//ロックオンしたかどうかを取得
 	void SetInputLock(bool lock) { m_inputLock = lock; }
-
-	//ゲームが終了が終了したかどうかを取得
-	void SetGameEnd(bool end) { m_isGameEnd = end; }
 
 	// タイトル画面用
 	void SetTitleMode(bool titleMode) { m_isTitleMode = titleMode; }
@@ -95,19 +87,6 @@ public:
 	}
 
 	//========================================
-	// 方向
-	//========================================
-	Math::Vector3 GetForward() const
-	{
-		return GetForwardFromAngle(m_angleY);
-	}
-
-	Math::Vector3 GetRight() const
-	{
-		return GetRightFromAngle(m_angleY);
-	}
-
-	//========================================
 	// 攻撃判定
 	//========================================
 	void DoAttackHitCheckMulti(float range, float width, int damage, float knockBackRate ,bool bossHitAnimation = false);
@@ -119,7 +98,6 @@ public:
 	// 接触判定
 	//========================================
 	void ResolveContact();
-	float GetCollisionRadius() const { return m_collisionRadius; }
 
 	//========================================
 	// 回復
@@ -154,12 +132,6 @@ public:
 	{
 		m_ultimatePointVisible = visible;
 	}
-
-	//========================================
-	// アニメーション
-	//========================================
-	void PlayAnimationAuto(const std::string& animName, bool loop = true);
-
 
 	//========================================
 	// ステート用
@@ -250,11 +222,6 @@ public:
 	bool GetLockOnTargetPosition(Math::Vector3& targetPos) const;
 
 public:
-	//========================================
-	// モデル・アニメーション
-	//========================================
-	std::shared_ptr<KdModelWork> m_model;
-	KdAnimator m_animator;
 
 	//========================================
 	// UI
@@ -262,15 +229,9 @@ public:
 	std::shared_ptr<HPGauge> m_hpGauge = nullptr;
 
 	//========================================
-	// カメラ
-	//========================================
-	std::weak_ptr<CameraBase> m_wpCamera;
-
-	//========================================
 	// 位置・方向
 	//========================================
 	Math::Vector3 m_dir = Math::Vector3::Zero;
-	Math::Vector3 m_nowPos = Math::Vector3::Zero;
 
 	//========================================
 	// 回避
@@ -287,12 +248,6 @@ public:
 
 	float m_slowTimer = 0.0f;
 	bool m_justDodgeSuccess = false;
-
-	//========================================
-	// 回転
-	//========================================
-	float m_angleY =
-		DirectX::XMConvertToRadians(180.0f);
 
 	float m_rotationSpeedDeg = 20.0f;
 
@@ -410,16 +365,6 @@ public:
 	float m_pendingDamage = 0.0f;
 
 	//========================================
-	// ヒットストップ
-	//========================================
-	float m_hitStopTimer = 0.0f;
-
-	//========================================
-	// 重力
-	//========================================
-	float m_gravity = 0.0f;
-
-	//========================================
 	// ステートマシン
 	//========================================
 	std::shared_ptr<StateMachine<Player>> stateMachine;
@@ -427,7 +372,6 @@ public:
 	//========================================
 	// ゲーム終了
 	//========================================
-	bool m_isGameEnd = false;
 
 	// ゲームクリア演出後のプレイヤー非表示
 	bool m_isHidden = false;
@@ -474,12 +418,6 @@ private:
 	//========================================
 	bool IsKeyPressedOnce(int vk);
 	std::unordered_map<int, bool> m_prevKeyState;
-
-	//========================================
-	// 当たり判定
-	//========================================
-	float m_collisionRadius = 0.5f;
-	float m_collisionHeight = 1.0f;
 
 	//========================================
 	// 必殺技ポイント表示
