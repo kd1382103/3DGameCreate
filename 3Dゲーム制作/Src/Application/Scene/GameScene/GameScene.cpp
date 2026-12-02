@@ -1029,6 +1029,14 @@ void GameScene::GameOver()
 	SceneManager::Instance().SetTimeScale(1.0f);
 
 	//=======================================
+	// マウスカーソル表示
+	//=======================================
+	while (ShowCursor(TRUE) < 0)
+	{
+	}
+
+	ClipCursor(nullptr);
+	//=======================================
 	// GAME OVER表示
 	//=======================================
 	auto overText = std::make_shared<FontText>();

@@ -279,7 +279,9 @@ void CharacterBase::NockBackCheck()
 
 		if (move.LengthSquared() > 0.00001f)
 		{
+			//==================================================
 			// 指定位置で壁に当たるか調べる
+			//==================================================
 			auto CheckWall =
 				[&](const Math::Vector3& pos,
 					Math::Vector3& hitNormal) -> bool
@@ -339,69 +341,103 @@ void CharacterBase::NockBackCheck()
 					return maxOverlap > 0.0001f;
 				};
 
-			// ノックバック先を確認
-			Math::Vector3 targetPos = m_nowPos + move;
-			Math::Vector3 wallNormal = Math::Vector3::Zero;
+			//==================================================
+			// ノックバック移動を細かく分割する
+			//==================================================
+			const float stepLength = 0.05f;
 
-			if (!CheckWall(targetPos, wallNormal))
+			float moveLength = move.Length();
+
+			int stepCount = static_cast<int>(
+				std::ceil(moveLength / stepLength));
+
+			// 1回あたりの移動量
+			Math::Vector3 stepMove =
+				move / static_cast<float>(stepCount);
+
+			//==================================================
+			// 分割した移動を1回ずつ処理
+			//==================================================
+			for (int i = 0; i < stepCount; i++)
 			{
-				// 障害物がなければ通常どおり移動
-				m_nowPos = targetPos;
-			}
-			else
-			{
-				//==============================================
-				// 壁に垂直な移動成分を除去し、壁沿いに滑らせる
-				//==============================================
-				Math::Vector3 slideMove =
-					move - wallNormal * move.Dot(wallNormal);
+				Math::Vector3 nextPos = m_nowPos + stepMove;
 
-				slideMove.y = 0.0f;
+				Math::Vector3 wallNormal = Math::Vector3::Zero;
 
-				// 壁に正面から当たった場合は横方向を選ぶ
-				if (slideMove.LengthSquared() < 0.00001f)
+				//----------------------------------------------
+				// まず通常のノックバック方向へ移動できるか確認
+				//----------------------------------------------
+				if (!CheckWall(nextPos, wallNormal))
 				{
-					slideMove = GetRight();
+					// 壁に当たらなければ、この分だけ移動
+					m_nowPos = nextPos;
+				}
+				else
+				{
+					//------------------------------------------
+					// 壁に垂直な移動成分を除去し、壁沿いに滑らせる
+					//------------------------------------------
+					Math::Vector3 slideMove =
+						stepMove - wallNormal * stepMove.Dot(wallNormal);
 
 					slideMove.y = 0.0f;
 
-					if (slideMove.LengthSquared() > 0.00001f)
+					//------------------------------------------
+					// 壁に正面から当たった場合は横方向を選ぶ
+					//------------------------------------------
+					if (slideMove.LengthSquared() < 0.00001f)
+					{
+						slideMove = GetRight();
+
+						slideMove.y = 0.0f;
+
+						if (slideMove.LengthSquared() > 0.00001f)
+						{
+							slideMove.Normalize();
+
+							// 1ステップ分だけ横へ移動
+							slideMove *= stepMove.Length();
+						}
+					}
+					else
 					{
 						slideMove.Normalize();
 
-						// 敵の右方向を基準に横へ移動
-						slideMove *= move.Length();
+						// 1ステップ分の移動量にする
+						slideMove *= stepMove.Length();
 					}
-				}
-				else
-				{
-					slideMove.Normalize();
-					slideMove *= move.Length();
-				}
 
-				// 横滑り先も障害物に当たるか確認
-				Math::Vector3 slideNormal = Math::Vector3::Zero;
+					//------------------------------------------
+					// 壁沿いの移動先を確認
+					//------------------------------------------
+					Math::Vector3 slideNormal = Math::Vector3::Zero;
 
-				if (!CheckWall(m_nowPos + slideMove, slideNormal))
-				{
-					m_nowPos += slideMove;
-				}
-				else
-				{
-					// 反対方向も試す
-					Math::Vector3 reverseMove = -slideMove;
-
-					if (!CheckWall(m_nowPos + reverseMove, slideNormal))
+					if (!CheckWall(m_nowPos + slideMove, slideNormal))
 					{
-						m_nowPos += reverseMove;
+						m_nowPos += slideMove;
 					}
-					// 両方向が塞がれている場合は移動しない
+					else
+					{
+						//--------------------------------------
+						// 反対方向も試す
+						//--------------------------------------
+						Math::Vector3 reverseMove = -slideMove;
+
+						if (!CheckWall(m_nowPos + reverseMove, slideNormal))
+						{
+							m_nowPos += reverseMove;
+						}
+						else
+						{
+							// 両方向が塞がれている場合は停止
+							break;
+						}
+					}
 				}
 			}
 		}
 	}
 }
-
 
 //==============================================================
 // 視野角カリング

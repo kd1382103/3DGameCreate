@@ -128,16 +128,11 @@ void Player::Update()
 	//========================================
 	// ヒットストップ
 	//========================================
+	UpdateHitStop(scaledFrameScale);
+
 	if (m_hitStopTimer > 0.0f)
 	{
-		m_hitStopTimer -= scaledFrameScale;
-
-		if (m_hitStopTimer > 0.0f)
-		{
-			return;
-		}
-
-		m_hitStopTimer = 0.0f;
+		return;
 	}
 
 	//========================================
@@ -700,10 +695,6 @@ void Player::Damage(float dmg, bool isUltimate, bool finalHit, float knockBackRa
 	{
 		scoreManager->AddDamage(actualDamage);
 	}
-
-	//(void)isUltimate;
-	//(void)finalHit;
-	//(void)knockBackRate;
 }
 
 //==============================================================
