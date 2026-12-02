@@ -191,17 +191,12 @@ void Player::Update()
 	//========================================
 	// 重力
 	//========================================
-	ApplyGravity(m_gravity, m_nowPos, scaledFrameScale);
+	UpdateGravity(scaledFrameScale);
 
 	//========================================
 	// UIゲージ
 	//========================================
 	UpdateUIGauge();
-
-	//========================================
-	// 遅延ダメージ
-	//========================================
-	UpdatePendingDamage();
 
 	//========================================
 	// 回避スロー
@@ -448,69 +443,6 @@ void Player::UpdateUIGauge()
 	}
 }
 
-void Player::UpdatePendingDamage()
-{
-	if (m_pendingDelay <= 0)
-	{
-		return;
-	}
-
-	m_pendingDelay--;
-
-	if (m_pendingDelay != 0)
-	{
-		return;
-	}
-
-	float before = m_pendingBeforeHP;
-
-	float after =
-		before - m_pendingDamage;
-
-	if (after < 0)
-	{
-		after = 0;
-	}
-
-	//========================================
-	// HP減少
-	//========================================
-	m_nowHp = after;
-
-	//========================================
-	// HPゲージ更新
-	//========================================
-	if (auto hpUI =
-		GetUI<HPGauge>(UIType::HPGauge))
-	{
-		hpUI->OnDamage(before, after);
-		hpUI->SetGauge(after, m_hpGaugeMax);
-	}
-
-	//========================================
-	// 死亡判定
-	//========================================
-	if (m_nowHp <= 0.0f && !m_isDead)
-	{
-		StartDeath();
-	}
-
-	// 実際に減少したHP
-	float actualDamage = before - after;
-
-	// 累計被ダメージを記録
-	if (auto scoreManager = m_wpScoreManager.lock())
-	{
-		scoreManager->AddDamage(actualDamage);
-	}
-
-	//========================================
-	// リセット
-	//========================================
-	m_pendingBeforeHP = -1.0f;
-	m_pendingDamage = 0.0f;
-}
-
 void Player::UpdateDodgeSlow(float frameScale)
 {
 	if (m_slowTimer <= 0.0f)
@@ -733,56 +665,28 @@ void Player::DrawSprite()
 
 void Player::Damage(float dmg, bool isUltimate, bool finalHit, float knockBackRate)
 {
-	auto fly = std::make_shared<FontText>();
-	fly->Init(m_nowPos + Math::Vector3(0, 2.0f, 0), (int)dmg);
-	fly->SetCamera(m_wpCamera.lock());
+	//==============================================================
+	// 共通ダメージ処理
+	//==============================================================
+	auto hpUI = GetUI<HPGauge>(UIType::HPGauge);
 
-	SceneManager::Instance().AddObject(fly);
-
-	//==========================================================
-	// 被弾エフェクト
-	//==========================================================
-	EffectManager::Instance().Play(
-		EffectType::Hit,
-		m_nowPos + Math::Vector3(0, 1.0f, 0)
+	float actualDamage = CommonDamage(
+		dmg,
+		m_nowHp,
+		m_hpGaugeMax,
+		hpUI.get()
 	);
 
-	//==========================================================
-   // ヒットストップ
-   //==========================================================
+	// ヒットストップ
 	m_hitStopTimer = 0.35f;
 
-	//==========================================================
-	// 食らった瞬間のHPを保存
-	//==========================================================
-	m_pendingBeforeHP = m_nowHp;
-
-	//==========================================================
-	// 遅れて減らすHPを計算
-	//==========================================================
-	float after = m_nowHp - dmg;
-	if (after < 0) after = 0;
-
-	m_pendingDamage = dmg;
-
-	//==========================================================
-	// 遅延フレーム
-	//==========================================================
-	m_pendingDelay = 10;
-
-	//==========================================================
-	// 死亡予定の場合
-	//==========================================================
-	if (after <= 0.0f)
+	// 死亡・被ダメージ状態
+	if (m_nowHp <= 0.0f && !m_isDead)
 	{
-		// 実際の死亡処理は
-		// UpdatePendingDamage() 側で行う
+		StartDeath();
 	}
 	else
 	{
-		//======================================================
-		// 被弾ステート
-		//======================================================
 		if (stateMachine)
 		{
 			stateMachine->ChangeState(
@@ -790,10 +694,17 @@ void Player::Damage(float dmg, bool isUltimate, bool finalHit, float knockBackRa
 			);
 		}
 	}
-	(void)isUltimate;
-	(void)finalHit;
-}
 
+	// スコア用の累積被ダメージ
+	if (auto scoreManager = m_wpScoreManager.lock())
+	{
+		scoreManager->AddDamage(actualDamage);
+	}
+
+	//(void)isUltimate;
+	//(void)finalHit;
+	//(void)knockBackRate;
+}
 
 //==============================================================
 // 壁に沿った移動（クリア演出専用）

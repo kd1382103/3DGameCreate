@@ -435,6 +435,11 @@ void CharacterBase::UpdateSlowAndGravity(float dt)
 		Application::Instance().GetDeltaTime()
 	);
 
+	UpdateGravity(dt);
+}
+
+void CharacterBase::UpdateGravity(float dt)
+{
 	//========================================
 	// 重力
 	//========================================
@@ -446,9 +451,29 @@ void CharacterBase::UpdateSlowAndGravity(float dt)
 }
 
 //==============================================================
-// ダメージ共通部分(HP更新、フライテキスト、Hitエフェクト描画)
+// ダメージ共通部分(HP更新、フライテキスト、Hitエフェクト描画)（敵用）
 //==============================================================
+
 void CharacterBase::CommonDamage(float dmg)
+{
+	CommonDamage(
+		dmg,
+		m_hp,
+		(float)m_hpMax,
+		m_hpGauge.get()
+	);
+}
+
+//==============================================================
+// ダメージ共通部分
+// HP・ゲージを指定して共通処理(player用)
+//==============================================================
+float CharacterBase::CommonDamage(
+	float dmg,
+	float& hp,
+	float hpMax,
+	HPGauge* hpGauge
+)
 {
 	//======================================
 	// ダメージ表示
@@ -482,31 +507,40 @@ void CharacterBase::CommonDamage(float dmg)
 		}
 	}
 
-	EffectManager::Instance().Play(EffectType::Hit, hitEffectPos);
+	EffectManager::Instance().Play(
+		EffectType::Hit,
+		hitEffectPos
+	);
 
 	//==========================================
 	// HP更新
 	//==========================================
-	float before = m_hp;
+	float before = hp;
 
 	float after = std::max(
 		0.0f,
 		before - dmg
 	);
 
-	if (m_hpGauge)
+	if (hpGauge)
 	{
-		m_hpGauge->OnDamage(before, after);
-		m_hpGauge->SetGauge(after, m_hpMax);
+		hpGauge->OnDamage(before, after);
+		hpGauge->SetGauge(after, hpMax);
 	}
 
-	m_hp = after;
+	hp = after;
 
+	//==========================================
 	// 攻撃予知解除
+	//==========================================
 	m_preAttackActive = false;
 	m_preAttackAlpha = 0.0f;
 	m_preAttackTimer = 0.0f;
+
+	// 実際に減ったHPを返す
+	return before - after;
 }
+
 
 //==============================================================
 // 予知・ロックオンUIの描画

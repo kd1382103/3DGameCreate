@@ -36,7 +36,6 @@ public:
 	void UpdateInput();
 	void UpdateMovementInput();
 	void UpdateUIGauge();
-	void UpdatePendingDamage();
 	void UpdateDodgeSlow(float frameScale);
 
 	void PostUpdate() override;
@@ -354,15 +353,6 @@ public:
 
 	// 死亡アニメーション再生中
 	bool m_isDeathAnimationPlaying = false;
-
-	//========================================
-	// 遅延ダメージ
-	//========================================
-	float m_pendingBeforeHP = -1.0f;
-
-	int m_pendingDelay = 0;
-
-	float m_pendingDamage = 0.0f;
 
 	//========================================
 	// ステートマシン
