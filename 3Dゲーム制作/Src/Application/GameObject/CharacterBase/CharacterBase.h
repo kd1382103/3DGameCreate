@@ -7,7 +7,6 @@ class CameraBase;
 class HPGauge;
 class GameScene;
 
-// EnemyBaseとBossBaseの共通基底クラス
 class CharacterBase : public BaseObject
 {
 public:
@@ -114,6 +113,11 @@ public:
 	bool IsResolving() const { return m_isResolving; }
 
 	virtual Math::Vector3 GetHitCenter() const { return m_nowPos + Math::Vector3(0, 1.0f, 0); }
+
+	//==============================================================
+	// 生存
+	//==============================================================
+	virtual bool IsAlive() const = 0;
 
 protected:
 	//==============================================================

@@ -1045,17 +1045,10 @@ void Player::DoAttackHitCheckMulti(
 
 		if (enemy && !enemy->IsAlive()) continue;
 		if (boss && !boss->IsAlive()) continue;
+		auto character =
+			dynamic_cast<CharacterBase*>(obj.get());
 
-		Math::Vector3 targetPos = Math::Vector3::Zero;
-
-		if (enemy)
-		{
-			targetPos = enemy->GetHitCenter();
-		}
-		else if (boss)
-		{
-			targetPos = boss->GetHitCenter();
-		}
+		Math::Vector3 targetPos = character->GetHitCenter();
 
 		Math::Vector3 toTarget = targetPos - m_nowPos;
 		toTarget.y = 0;
@@ -1166,17 +1159,10 @@ void Player::DoUltimateHitCheck(float range, float width, int damage, float knoc
 		if (boss && !boss->IsAlive()) continue;
 
 		// 攻撃対象の座標
-		Math::Vector3 targetPos =
-			Math::Vector3::Zero;
+		auto character =
+			dynamic_cast<CharacterBase*>(obj.get());
 
-		if (enemy)
-		{
-			targetPos = enemy->GetHitCenter();
-		}
-		else if (boss)
-		{
-			targetPos = boss->GetHitCenter();
-		}
+		Math::Vector3 targetPos = character->GetHitCenter();
 
 		// プレイヤーから対象へのベクトル
 		Math::Vector3 toTarget =
@@ -1257,38 +1243,28 @@ void Player::ResolveContact()
 		if (enemy && !enemy->IsAlive()) continue;
 		if (boss && !boss->IsAlive()) continue;
 
+		// 共通基底クラス
+		auto character = dynamic_cast<CharacterBase*>(obj.get());
+
 		//==============================
 		// Playerの当たり判定中心
 		//==============================
-		Math::Vector3 playerCenter = m_nowPos + Math::Vector3(0, m_collisionHeight, 0);
+		Math::Vector3 playerCenter =
+			m_nowPos + Math::Vector3(0, m_collisionHeight, 0);
 
 		//==============================
 		// Enemy / Boss の中心座標
 		//==============================
-		Math::Vector3 targetCenter;
+		Math::Vector3 targetCenter =
+			character->GetPos()
+			+ Math::Vector3(0, character->GetCollisionHeight(), 0);
 
-		float targetRadius = 0.0f;
-
-		if (enemy)
-		{
-			targetCenter =
-				enemy->GetPos() + Math::Vector3(0, enemy->GetCollisionHeight(), 0);
-
-			targetRadius = enemy->GetCollisionRadius();
-		}
-		else if (boss)
-		{
-			targetCenter =
-				boss->GetPos() + Math::Vector3(0, boss->GetCollisionHeight(), 0);
-
-			targetRadius = boss->GetCollisionRadius();
-		}
+		float targetRadius = character->GetCollisionRadius();
 
 		//==============================
 		// Enemy / Boss → Player の方向
 		//==============================
-		Math::Vector3 diff =
-			playerCenter - targetCenter;
+		Math::Vector3 diff = playerCenter - targetCenter;
 
 		// Y方向は無視
 		diff.y = 0.0f;
@@ -1303,8 +1279,7 @@ void Player::ResolveContact()
 		//==============================
 		if (distance < radius)
 		{
-			float penetration =
-				radius - distance;
+			float penetration = radius - distance;
 
 			if (distance <= 0.0001f)
 			{
@@ -1320,7 +1295,6 @@ void Player::ResolveContact()
 		}
 	}
 }
-
 void Player::Heal(float amount)
 {
 	//========================================
@@ -1448,13 +1422,12 @@ KdGameObject* Player::FindNearestLockOnTarget()
 		BossBase* boss =
 			dynamic_cast<BossBase*>(obj.get());
 
-		// 敵でもボスでもなければ対象外
 		if (!enemy && !boss)
 		{
 			continue;
 		}
 
-		// 死亡している敵は対象外
+		// 生存確認は元の処理を維持
 		if (enemy && !enemy->IsAlive())
 		{
 			continue;
@@ -1465,29 +1438,15 @@ KdGameObject* Player::FindNearestLockOnTarget()
 			continue;
 		}
 
-		//========================================
-		// ロックオン対象の位置
-		//========================================
-		Math::Vector3 targetPos;
+		// CharacterBaseとして位置を取得
+		auto character =
+			dynamic_cast<CharacterBase*>(obj.get());
 
-		if (enemy)
-		{
-			targetPos = enemy->GetHitCenter();
-		}
-		else
-		{
-			targetPos = boss->GetHitCenter();
-		}
+		Math::Vector3 targetPos = character->GetHitCenter();
 
-		//========================================
-		// Playerからの距離
-		//========================================
 		float dist =
 			(targetPos - m_nowPos).Length();
 
-		//========================================
-		// 一番近い敵を保存
-		//========================================
 		if (dist < nearestDist)
 		{
 			nearestDist = dist;
@@ -1506,15 +1465,10 @@ void Player::SetLockOnTarget(KdGameObject* target)
 	//========================================
 	// 現在のロックオン表示をOFF
 	//========================================
-	if (auto enemy =
-		dynamic_cast<EnemyBase*>(m_lockOnTarget))
+	if (auto character =
+		dynamic_cast<CharacterBase*>(m_lockOnTarget))
 	{
-		enemy->m_lockOnActive = false;
-	}
-	else if (auto boss =
-		dynamic_cast<BossBase*>(m_lockOnTarget))
-	{
-		boss->m_lockOnActive = false;
+		character->m_lockOnActive = false;
 	}
 
 	//========================================
@@ -1534,15 +1488,10 @@ void Player::SetLockOnTarget(KdGameObject* target)
 	//========================================
 	// ロックオン表示ON
 	//========================================
-	if (auto enemy =
-		dynamic_cast<EnemyBase*>(m_lockOnTarget))
+	if (auto character =
+		dynamic_cast<CharacterBase*>(m_lockOnTarget))
 	{
-		enemy->m_lockOnActive = true;
-	}
-	else if (auto boss =
-		dynamic_cast<BossBase*>(m_lockOnTarget))
-	{
-		boss->m_lockOnActive = true;
+		character->m_lockOnActive = true;
 	}
 
 	//========================================
@@ -1625,26 +1574,31 @@ void Player::StartDeath()
 
 bool Player::GetLockOnTargetPosition(Math::Vector3& targetPos) const
 {
-    if (!IsLockOn() || !m_lockOnTarget)
-    {
-        return false;
-    }
+	if (!IsLockOn() || !m_lockOnTarget)
+	{
+		return false;
+	}
 
-    if (auto enemy = dynamic_cast<EnemyBase*>(m_lockOnTarget))
-    {
-        if (!enemy->IsAlive()) return false;
+	// Enemy
+	if (auto enemy = dynamic_cast<EnemyBase*>(m_lockOnTarget))
+	{
+		if (!enemy->IsAlive()) return false;
+	}
+	// Boss
+	else if (auto boss = dynamic_cast<BossBase*>(m_lockOnTarget))
+	{
+		if (!boss->IsAlive()) return false;
+	}
+	else
+	{
+		return false;
+	}
 
-        targetPos = enemy->GetHitCenter();
-        return true;
-    }
+	// 共通の位置取得
+	auto character =
+		dynamic_cast<CharacterBase*>(m_lockOnTarget);
 
-    if (auto boss = dynamic_cast<BossBase*>(m_lockOnTarget))
-    {
-        if (!boss->IsAlive()) return false;
+	targetPos = character->GetHitCenter();
 
-        targetPos = boss->GetHitCenter();
-        return true;
-    }
-
-    return false;
+	return true;
 }

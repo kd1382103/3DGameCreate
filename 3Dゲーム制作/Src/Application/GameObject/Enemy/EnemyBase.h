@@ -46,7 +46,7 @@ public:
 	//==============================================================
 	// 生存
 	//==============================================================
-	bool IsAlive() const
+	bool IsAlive() const override
 	{
 		return !m_isExpired && !m_isDying;
 	}
