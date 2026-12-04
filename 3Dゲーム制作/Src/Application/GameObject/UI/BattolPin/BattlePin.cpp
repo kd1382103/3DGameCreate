@@ -331,7 +331,14 @@ void BattlePin::DrawSprite()
 	const Math::Vector3 camForward =
 		m_camera->GetCameraDir();
 
-	Math::Vector3 toPin = m_pos - camPos;
+	// ピンの描画位置
+	Math::Vector3 pinDrawPos = m_pos;
+
+	// 地面から少し浮かせる
+	pinDrawPos.y += m_pinHeight;
+
+	// 描画位置を使って前後判定
+	Math::Vector3 toPin = pinDrawPos - camPos;
 
 	if (toPin.LengthSquared() < 0.00001f)
 	{
@@ -404,11 +411,6 @@ void BattlePin::DrawSprite()
 	//==========================================================
 	// ワールド座標 → スクリーン座標
 	//==========================================================
-	Math::Vector3 pinDrawPos = m_pos;
-
-	// 地面から少し浮かせる
-	pinDrawPos.y += m_pinHeight;
-
 	// 浮かせた位置をスクリーン座標に変換
 	Math::Vector2 screen =
 		m_camera->WorldToScreen(pinDrawPos);
@@ -431,7 +433,6 @@ void BattlePin::DrawSprite()
 
 	if (insideScreen)
 	{
-
 		//==========================================================
 		// 距離によるピンの拡大・一定・縮小
 		//==========================================================
@@ -516,16 +517,18 @@ void BattlePin::DrawSprite()
 		return;
 	}
 
-
 	//==========================================================
 	// 画面外：最寄りの画面端を求める
 	//==========================================================
 	const float absX = std::abs(screen.x);
 	const float absY = std::abs(screen.y);
 
+	const float normalizedX = absX / halfWidth;
+	const float normalizedY = absY / halfHeight;
+
 	Edge nearestEdge;
 
-	if (absX > absY)
+	if (normalizedX > normalizedY)
 	{
 		nearestEdge =
 			(screen.x > 0.0f)
