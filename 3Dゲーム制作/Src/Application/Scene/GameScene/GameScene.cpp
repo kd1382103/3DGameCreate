@@ -1951,10 +1951,28 @@ void GameScene::UpdateClearSequence()
 			// 退避開始位置を保存
 			m_clearRetreatStartPos = m_player->GetPos();
 
-			// プレイヤーの後方を退避方向にする
-			m_clearRetreatDirection = -m_player->GetForward();
-			m_clearRetreatDirection.y = 0.0f;
+			// ボスの方向を取得（水平方向のみ）
+			Math::Vector3 toBoss = m_boss->GetPos() - m_player->GetPos();
+			toBoss.y = 0.0f;
 
+			if (toBoss.Length() > 0.001f)
+			{
+				toBoss.Normalize();
+
+				// ボスの方向を向かせる
+				float angleY = atan2f(toBoss.x, toBoss.z);
+				angleY += DirectX::XM_PI;
+				m_player->SetAngleY(DirectX::XMConvertToDegrees(angleY));
+
+				// ボスから離れる方向へ後退
+				m_clearRetreatDirection = -toBoss;
+			}
+			else
+			{
+				// ボスと同じ位置にいる場合は現在の後方へ
+				m_clearRetreatDirection = -m_player->GetForward();
+			}			m_clearRetreatDirection.y = 0.0f;
+			
 			if (m_clearRetreatDirection.LengthSquared() > 0.0001f)
 			{
 				m_clearRetreatDirection.Normalize();
@@ -2005,6 +2023,22 @@ void GameScene::UpdateClearSequence()
 			m_clearRetreatStartPos
 			+ m_clearRetreatDirection
 			* (m_clearRetreatDistance * easeT);
+
+		// ボスの方向を向き続ける
+		Math::Vector3 toBoss = m_boss->GetPos() - m_player->GetPos();
+		toBoss.y = 0.0f;
+
+		if (toBoss.Length() > 0.001f)
+		{
+			toBoss.Normalize();
+
+			float angleY = atan2f(toBoss.x, toBoss.z);
+
+			// プレイヤーの正面方向に合わせて180度補正
+			angleY += DirectX::XM_PI;
+
+			m_player->SetAngleY(DirectX::XMConvertToDegrees(angleY));
+		}
 
 		m_player->MoveWithWallSlide(
 			retreatPos - m_player->GetPos()
