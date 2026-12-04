@@ -307,6 +307,101 @@ void EnemyBaseStateAttack::Update(EnemyBase& owner)
 	float t = owner.m_animator.GetAnimeCurrentTime();
 
 	//---------------------------------------
+	// 攻撃時の踏み込み
+	//---------------------------------------
+	const float lungeStartFrame = 20.0f;
+	const float lungeEndFrame = 30.0f;
+
+	if (t >= lungeStartFrame && t <= lungeEndFrame)
+	{
+		// 現在の正面方向
+		Math::Vector3 forward = owner.GetForward();
+		forward.y = 0.0f;
+
+		if (forward.LengthSquared() > 0.0001f)
+		{
+			forward.Normalize();
+		}
+
+		// Playerの方向を取得
+		auto player = owner.m_wpPlayer.lock();
+
+		float assistDistance = 0.0f;
+
+		if (player)
+		{
+			Math::Vector3 toTarget =
+				player->GetPos() - owner.m_nowPos;
+
+			toTarget.y = 0.0f;
+
+			float distance = toTarget.Length();
+
+			if (distance > 0.001f)
+			{
+				toTarget.Normalize();
+
+				//-----------------------------------
+				// Playerの方向へ少しずつ旋回
+				//-----------------------------------
+				float dot = std::clamp(
+					forward.Dot(toTarget),
+					-1.0f,
+					1.0f
+				);
+
+				float crossY =
+					forward.z * toTarget.x -
+					forward.x * toTarget.z;
+
+				float angleDiff = atan2f(crossY, dot);
+
+				const float maxTurn =
+					DirectX::XMConvertToRadians(5.0f) * dt;
+
+				float turnAngle = std::clamp(
+					angleDiff,
+					-maxTurn,
+					maxTurn
+				);
+
+				owner.m_angleY += turnAngle;
+
+				//-----------------------------------
+				// 旋回後の正面方向を取得
+				//-----------------------------------
+				forward = owner.GetForward();
+				forward.y = 0.0f;
+
+				if (forward.LengthSquared() > 0.0001f)
+				{
+					forward.Normalize();
+				}
+
+				//-----------------------------------
+				// Playerとの距離に応じて補助移動量を調整
+				//-----------------------------------
+				float assistRate =
+					std::clamp((distance - 1.0f) / 3.0f, 0.0f, 1.0f);
+
+				assistDistance = 0.02f * assistRate;
+			}
+		}
+
+		//-----------------------------------
+		// 踏み込み移動
+		//-----------------------------------
+		const float lungeDistance = 0.1f;
+		const float lungeFrameCount =
+			lungeEndFrame - lungeStartFrame;
+
+		owner.m_nowPos +=
+			forward *
+			(lungeDistance / lungeFrameCount + assistDistance) *
+			dt;
+	}
+
+	//---------------------------------------
 	// 攻撃予知演出
 	// フェイドイン → 維持 → フェイドアウト
 	//---------------------------------------

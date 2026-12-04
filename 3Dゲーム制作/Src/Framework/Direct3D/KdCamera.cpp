@@ -113,14 +113,6 @@ void KdCamera::ConvertWorldToScreenDetail(const Math::Vector3& pos, Math::Vector
 	Math::Matrix world = Math::Matrix::CreateTranslation(pos);
 	Math::Matrix wvp = world * GetCameraViewMatrix() * GetProjMatrix();
 
-	// デバッグログ（正規化する前の値）
-	KdDebugGUI::Instance().AddLog(
-		"[WorldToScreen] pos=(%.2f, %.2f, %.2f) "
-		"clip=(%.2f, %.2f, %.2f, %.4f)\n",
-		pos.x, pos.y, pos.z,
-		wvp._41, wvp._42, wvp._43, wvp._44
-	);
-
 	//========================================
 	// 射影後の座標を正規化
 	//========================================
