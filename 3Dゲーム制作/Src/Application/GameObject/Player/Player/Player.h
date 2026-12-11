@@ -19,7 +19,7 @@ public:
 	//========================================
 	enum class UIType
 	{
-		SkillGauge,
+		SPGauge,
 		HPGauge,
 		UltimateGauge,
 	};
@@ -107,14 +107,14 @@ public:
 		return m_hpGaugeMax;
 	}
 
-	void SetSkillGaugeMax()
+	void SetSPGaugeMax()
 	{
-		m_skillGauge = m_skillGaugeMax;
+		m_spGauge = m_spGaugeMax;
 	}
 
-	void ResetSkillGauge()
+	void ResetSPGauge()
 	{
-		m_skillGauge = 0.0f;
+		m_spGauge = 0.0f;
 	}
 
 	bool IsUltimateActivated() const
@@ -307,11 +307,11 @@ public:
 	//========================================
 	// スキル
 	//========================================
-	int m_skillGaugeMax = 500;
+	int m_spGaugeMax = 500;
 
-	float m_skillGauge = 0;
+	float m_spGauge = 0;
 
-	const int m_skillCost = m_skillGaugeMax;
+	const int m_spCost = m_spGaugeMax;
 
 	//========================================
 	// 必殺技

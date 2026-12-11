@@ -2,7 +2,7 @@
 
 #include <Application/GameObject/BaseObject/BaseObject.h>
 
-class SkillGauge : public BaseObject
+class SPGauge : public BaseObject
 {
 public:
 	void Init() override;

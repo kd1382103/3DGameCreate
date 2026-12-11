@@ -308,7 +308,7 @@
     <ClInclude Include="Src\Application\GameObject\UI\FontText\FontText.h" />
     <ClInclude Include="Src\Application\GameObject\UI\GameClearBotton\GameClearButton.h" />
     <ClInclude Include="Src\Application\GameObject\UI\HPGauge\HPGauge.h" />
-    <ClInclude Include="Src\Application\GameObject\UI\PlaeyrUI\SkillGauge\SkillGauge.h" />
+    <ClInclude Include="Src\Application\GameObject\UI\PlaeyrUI\SPGauge\SPGauge.h" />
     <ClInclude Include="Src\Application\GameObject\UI\PlaeyrUI\UIBackground\UIBackground.h" />
     <ClInclude Include="Src\Application\GameObject\UI\PlaeyrUI\UltimateGauge\UltimateGauge.h" />
     <ClInclude Include="Src\Application\GameObject\UI\ResultUI\ResultUI.h" />
@@ -408,7 +408,7 @@
     <ClCompile Include="Src\Application\GameObject\UI\FontText\FontText.cpp" />
     <ClCompile Include="Src\Application\GameObject\UI\GameClearBotton\GameClearButton.cpp" />
     <ClCompile Include="Src\Application\GameObject\UI\HPGauge\HPGauge.cpp" />
-    <ClCompile Include="Src\Application\GameObject\UI\PlaeyrUI\SkillGauge\SkillGauge.cpp" />
+    <ClCompile Include="Src\Application\GameObject\UI\PlaeyrUI\SPGauge\SPGauge.cpp" />
     <ClCompile Include="Src\Application\GameObject\UI\PlaeyrUI\UIBackground\UIBackground.cpp" />
     <ClCompile Include="Src\Application\GameObject\UI\PlaeyrUI\UltimateGauge\UltimateGauge.cpp" />
     <ClCompile Include="Src\Application\GameObject\UI\ResultUI\ResultUI.cpp" />

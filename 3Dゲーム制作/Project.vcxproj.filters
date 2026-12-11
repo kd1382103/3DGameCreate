@@ -103,9 +103,6 @@
     <Filter Include="Src\Application\GameObject\UI\PlayerUI">
       <UniqueIdentifier>{6d316474-daf6-4fde-88ed-8117fdb3104d}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Src\Application\GameObject\UI\PlayerUI\SkillGauge">
-      <UniqueIdentifier>{bf9332a6-15cd-4078-a703-ad02a161d076}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Src\Application\GameObject\Enemy">
       <UniqueIdentifier>{2063cb49-915c-4314-9ed8-87ab98a0e2a3}</UniqueIdentifier>
     </Filter>
@@ -240,6 +237,9 @@
     </Filter>
     <Filter Include="Src\Application\GameObject\CharacterBase">
       <UniqueIdentifier>{70281047-6697-4045-80fd-53e072f0cfc0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Src\Application\GameObject\UI\PlayerUI\SPGauge">
+      <UniqueIdentifier>{bf9332a6-15cd-4078-a703-ad02a161d076}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -429,9 +429,6 @@
     <ClInclude Include="Src\Application\GameObject\Camera\FPSCamera\FPSCamera.h">
       <Filter>Src\Application\GameObject\Camera\FPSCamera</Filter>
     </ClInclude>
-    <ClInclude Include="Src\Application\GameObject\UI\PlaeyrUI\SkillGauge\SkillGauge.h">
-      <Filter>Src\Application\GameObject\UI\PlayerUI\SkillGauge</Filter>
-    </ClInclude>
     <ClInclude Include="Src\Application\GameObject\Enemy\EnemyBase.h">
       <Filter>Src\Application\GameObject\Enemy</Filter>
     </ClInclude>
@@ -563,6 +560,9 @@
     </ClInclude>
     <ClInclude Include="Src\Application\GameObject\CharacterBase\CharacterBase.h">
       <Filter>Src\Application\GameObject\CharacterBase</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Application\GameObject\UI\PlaeyrUI\SPGauge\SPGauge.h">
+      <Filter>Src\Application\GameObject\UI\PlayerUI\SPGauge</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -719,9 +719,6 @@
     <ClCompile Include="Src\Application\GameObject\Camera\FPSCamera\FPSCamera.cpp">
       <Filter>Src\Application\GameObject\Camera\FPSCamera</Filter>
     </ClCompile>
-    <ClCompile Include="Src\Application\GameObject\UI\PlaeyrUI\SkillGauge\SkillGauge.cpp">
-      <Filter>Src\Application\GameObject\UI\PlayerUI\SkillGauge</Filter>
-    </ClCompile>
     <ClCompile Include="Src\Application\GameObject\Enemy\EnemyBase.cpp">
       <Filter>Src\Application\GameObject\Enemy</Filter>
     </ClCompile>
@@ -847,6 +844,9 @@
     </ClCompile>
     <ClCompile Include="Src\Application\GameObject\CharacterBase\CharacterBase.cpp">
       <Filter>Src\Application\GameObject\CharacterBase</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Application\GameObject\UI\PlaeyrUI\SPGauge\SPGauge.cpp">
+      <Filter>Src\Application\GameObject\UI\PlayerUI\SPGauge</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

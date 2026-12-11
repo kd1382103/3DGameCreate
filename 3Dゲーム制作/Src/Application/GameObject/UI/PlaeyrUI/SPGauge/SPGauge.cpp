@@ -1,14 +1,11 @@
-﻿#include "SkillGauge.h"
+﻿#include "SPGauge.h"
 
-#include <algorithm>
-#include <cmath>
-
-void SkillGauge::Init()
+void SPGauge::Init()
 {
 	// MPゲージ本体
 	m_barTex = std::make_shared<KdTexture>();
 	m_barTex->Load(
-		"Asset/Textures/UI/Gauge/Skill/SkillGauge1.png"
+		"Asset/Textures/UI/Gauge/SP/SPGauge.png"
 	);
 
 	m_gauge = 0.0f;
@@ -19,15 +16,16 @@ void SkillGauge::Init()
 	m_visible = true;
 }
 
-void SkillGauge::Update()
+void SPGauge::Update()
 {
-	// MP満タン時だけ点滅
+	// SP満タン時だけ点滅
 	if (m_gaugeMax > 0.0f && m_gauge >= m_gaugeMax)
 	{
 		m_blinkTimer += 1.0f / 60.0f;
 
 		m_blinkAlpha =
 			0.675f + 0.325f * std::sin(m_blinkTimer * 6.0f);
+		//sin()の値は-1.0f～1.0fなので、0.675f～1.0fの範囲に変換し、周期的に増減
 	}
 	else
 	{
@@ -36,13 +34,18 @@ void SkillGauge::Update()
 	}
 }
 
-void SkillGauge::SetGauge(float gauge, float gaugeMax)
+void SPGauge::SetGauge(float gauge, float gaugeMax)
 {
 	m_gaugeMax = (gaugeMax > 0.0f) ? gaugeMax : 1.0f;
 	m_gauge = std::clamp(gauge, 0.0f, m_gaugeMax);
+
+	//gaugeMaxが０以上ならその値を最大値にする
+	//gaugeMaxが０以下なら最大値を１にする
+
+	//gaugeが0から最大値の範囲に収まるようにclamp()で制限する
 }
 
-void SkillGauge::DrawSprite()
+void SPGauge::DrawSprite()
 {
 	if (!m_visible) { return; }
 	if (m_gaugeMax <= 0.0f) { return; }
@@ -50,7 +53,7 @@ void SkillGauge::DrawSprite()
 
 	auto& sprite = KdShaderManager::Instance().m_spriteShader;
 
-	// MPの割合
+	// SPの割合
 	const float rate = std::clamp(
 		m_gauge / m_gaugeMax,
 		0.0f,
@@ -78,7 +81,7 @@ void SkillGauge::DrawSprite()
 		{ 0, 0 }
 	);
 
-	// 現在のMPゲージ
+	// 現在のSPゲージ
 	if (rate > 0.0f)
 	{
 		Math::Color gaugeColor;
@@ -115,7 +118,7 @@ void SkillGauge::DrawSprite()
 		);
 	}
 
-	// MPラベル
+	// SPラベル
 	auto& spriteShader =
 		KdShaderManager::Instance().m_spriteShader;
 
@@ -139,14 +142,14 @@ void SkillGauge::DrawSprite()
 	{
 		param.pos = {
 			x - 20.0f + offset.x,
-			y +10.0f+ offset.y
+			y + 10.0f + offset.y
 		};
 
 		param.color = outlineColor;
 		spriteShader.DrawFontEx(param, "%s", "SP");
 	}
 
-	// MP文字本体
+	// SP文字本体
 	param.pos = { x - 20.0f, y + 10.0f };
 	param.color = isMax
 		? Math::Color(

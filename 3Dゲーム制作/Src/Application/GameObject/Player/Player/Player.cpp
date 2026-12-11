@@ -3,7 +3,7 @@
 #include <Application/GameObject/Camera/TPSCamera/TPSCamera.h>
 #include <Application/GameObject/Enemy/EnemyBase.h>
 #include <Application/GameObject/Boss/BossBase.h>
-#include <Application/GameObject/UI/PlaeyrUI/SkillGauge/SkillGauge.h>
+#include <Application/GameObject/UI/PlaeyrUI/SPGauge/SPGauge.h>
 #include <Application/GameObject/UI/HPGauge/HPGauge.h>
 #include <Application/GameObject/UI/FontText/FontText.h>
 #include <Application/main.h>
@@ -36,7 +36,7 @@ void Player::Init()
 
 	m_angleY = DirectX::XM_PI;
 	//DirectX::XM_PIは180度をラジアンで表した値
-	
+
 	// ステートマシン初期化
 	stateMachine = std::make_shared<StateMachine<Player>>();
 	stateMachine->ChangeStateImmediate(std::make_unique<PlayerStateIdle>(), *this);
@@ -203,11 +203,11 @@ void Player::Update()
 	//========================================
 	if (m_canGainUltimate && m_attackContact)
 	{
-		m_skillGauge += 2.0f * frameScale;
+		m_spGauge += 2.0f * frameScale;
 
-		if (m_skillGauge > m_skillGaugeMax)
+		if (m_spGauge > m_spGaugeMax)
 		{
-			m_skillGauge = m_skillGaugeMax;
+			m_spGauge = m_spGaugeMax;
 		}
 	}
 
@@ -274,11 +274,11 @@ void Player::UpdateInput()
 				//========================================
 				if (!m_isTutorial)
 				{
-					m_skillGauge += 10.0f;
+					m_spGauge += 10.0f;
 
-					if (m_skillGauge > m_skillGaugeMax)
+					if (m_spGauge > m_spGaugeMax)
 					{
-						m_skillGauge = m_skillGaugeMax;
+						m_spGauge = m_spGaugeMax;
 					}
 				}
 
@@ -405,9 +405,9 @@ void Player::UpdateMovementInput()
 		camera->GetRotationYMatrix();
 
 	m_dir = Math::Vector3::TransformNormal(
-			m_dir,
-			camRotMat
-		);
+		m_dir,
+		camRotMat
+	);
 
 	m_dir.Normalize();
 }
@@ -418,11 +418,11 @@ void Player::UpdateUIGauge()
 	// UI更新
 	//========================================
 	if (auto ui =
-		GetUI<SkillGauge>(UIType::SkillGauge))
+		GetUI<SPGauge>(UIType::SPGauge))
 	{
 		ui->SetGauge(
-			m_skillGauge,
-			m_skillGaugeMax
+			m_spGauge,
+			m_spGaugeMax
 		);
 	}
 
@@ -555,7 +555,7 @@ void Player::UpdateDebug()
 
 	if (GetAsyncKeyState('2') & 0x8000)
 	{
-		m_skillGauge = static_cast<float>(m_skillGaugeMax);
+		m_spGauge = static_cast<float>(m_spGaugeMax);
 	}
 }
 
@@ -615,7 +615,7 @@ void Player::PostUpdate()
 
 	// 敵との接触判定
 	ResolveContact();
-	
+
 	//================================================================================
 	// ワールド行列更新
 	//================================================================================
@@ -647,7 +647,7 @@ void Player::GenerateDepthMapFromLight()
 
 void Player::DrawSprite()
 {
-	if (auto ui = GetUI<SkillGauge>(UIType::SkillGauge))
+	if (auto ui = GetUI<SPGauge>(UIType::SPGauge))
 	{
 		ui->DrawSprite();
 	}
@@ -1192,27 +1192,27 @@ void Player::DoUltimateHitCheck(float range, float width, int damage, float knoc
 		bool finalHit =
 			(m_ultimateHitCount == 4);
 
-			// 敵へのダメージ
-			if (enemy)
-			{
-				enemy->Damage(
-					damage,
-					true,
-					finalHit,
-					1.0f
-				);
-			}
+		// 敵へのダメージ
+		if (enemy)
+		{
+			enemy->Damage(
+				damage,
+				true,
+				finalHit,
+				1.0f
+			);
+		}
 
-			else if (boss)
-			{
-				boss->DamageBoss(
-					damage,
-					true,       // 必殺技
-					finalHit,   // 必殺技の最終段か
-					1.0f,       // ノックバック倍率
-					true        // ボスの攻撃を中断
-				);
-			}
+		else if (boss)
+		{
+			boss->DamageBoss(
+				damage,
+				true,       // 必殺技
+				finalHit,   // 必殺技の最終段か
+				1.0f,       // ノックバック倍率
+				true        // ボスの攻撃を中断
+			);
+		}
 
 		hit = true;
 	}

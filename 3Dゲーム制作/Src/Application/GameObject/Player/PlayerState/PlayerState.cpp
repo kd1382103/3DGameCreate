@@ -32,7 +32,7 @@ void PlayerStateIdle::Update(Player& owner)
 	// MPが足りている場合のみ発動
 	//========================================
 	if (owner.IsUltimateInput() &&
-		owner.m_skillGauge >= owner.m_skillCost)
+		owner.m_spGauge >= owner.m_spCost)
 	{
 		owner.stateMachine->ChangeState(
 			std::make_unique<PlayerUltimate>()
@@ -104,7 +104,7 @@ void PlayerStateMove::Update(Player& owner)
 	// スキル（Spaceキー）
 	//========================================
 	if (owner.IsUltimateInput() &&
-		owner.m_skillGauge >= owner.m_skillCost)
+		owner.m_spGauge >= owner.m_spCost)
 	{
 		owner.stateMachine->ChangeState(
 			std::make_unique<PlayerUltimate>()
@@ -223,7 +223,7 @@ void PlayerStateMove::Update(Player& owner)
 //==============================================================
 void PlayerStateWalk::Enter(Player& owner)
 {
-	owner.PlayAnimationAuto("Walk",true);
+	owner.PlayAnimationAuto("Walk", true);
 }
 
 void PlayerStateWalk::Update(Player& owner)
@@ -244,7 +244,7 @@ void PlayerStateWalk::Update(Player& owner)
 //==============================================================
 void PlayerStateDash::Enter(Player& owner)
 {
-	owner.PlayAnimationAuto("Run",true);
+	owner.PlayAnimationAuto("Run", true);
 }
 
 void PlayerStateDash::Update(Player& owner)
@@ -878,11 +878,11 @@ void PlayerUltimate::Enter(Player& owner)
 	owner.StartSwordTrail();
 
 	// ULT 消費
-	owner.m_skillGauge -= owner.m_skillCost;
+	owner.m_spGauge -= owner.m_spCost;
 
 	// 0未満にならないようにする
-	owner.m_skillGauge =
-		std::max(0.0f, owner.m_skillGauge);
+	owner.m_spGauge =
+		std::max(0.0f, owner.m_spGauge);
 
 	//========================================
 	// 必殺技ヒット情報リセット

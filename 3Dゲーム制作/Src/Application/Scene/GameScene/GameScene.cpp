@@ -16,7 +16,7 @@
 #include<Application/GameObject/Stages/Stage/Stage.h>
 #include<Application/GameObject/Stages/Sky/Sky.h>
 
-#include <Application/GameObject/UI/PlaeyrUI/SkillGauge/SkillGauge.h>
+#include <Application/GameObject/UI/PlaeyrUI/SPGauge/SPGauge.h>
 #include <Application/GameObject/UI/HPGauge/HPGauge.h>
 
 #include <Application/GameObject/UI/FontText/FontText.h>
@@ -337,10 +337,10 @@ void GameScene::InitUI()
 
 	AddObject(m_playerUIBackground);
 
-	// スキルゲージ
-	auto skillGauge = std::make_shared<SkillGauge>();
-	skillGauge->Init();
-	skillGauge->SetGauge(0, 500);
+	// SPゲージ
+	auto spGauge = std::make_shared<SPGauge>();
+	spGauge->Init();
+	spGauge->SetGauge(0, 500);
 
 	// HPゲージ
 	auto hpGauge = std::make_shared<HPGauge>();
@@ -367,8 +367,8 @@ void GameScene::InitUI()
 	m_player->SetCamera(m_tpsCamera);
 
 	m_player->RegisterUI(
-		Player::UIType::SkillGauge,
-		skillGauge
+		Player::UIType::SPGauge,
+		spGauge
 	);
 
 	m_player->RegisterUI(
@@ -630,7 +630,7 @@ void GameScene::UpdateTutorial()
 			// ULTゲージを最大にする
 			if (m_player)
 			{
-				m_player->SetSkillGaugeMax();
+				m_player->SetSPGaugeMax();
 			}
 		}
 
@@ -681,7 +681,7 @@ void GameScene::UpdateTutorial()
 		//---------------------------------------
 		if (m_player)
 		{
-			m_player->ResetSkillGauge();
+			m_player->ResetSPGauge();
 		}
 
 		//---------------------------------------
@@ -2331,7 +2331,7 @@ void GameScene::DebugSkipToBattle(int targetBattleNo)
 	{
 		m_player->SetTutorialMode(false);
 		m_player->ResetLockOnTarget();
-		m_player->ResetSkillGauge();
+		m_player->ResetSPGauge();
 	}
 
 	//========================================
@@ -2406,13 +2406,13 @@ void GameScene::SetGameUIVisible(bool visible)
 			hp->SetVisible(visible);
 		}
 
-		auto skill =
-			m_player->GetUI<SkillGauge>(
-				Player::UIType::SkillGauge);
+		auto sp =
+			m_player->GetUI<SPGauge>(
+				Player::UIType::SPGauge);
 
-		if (skill)
+		if (sp)
 		{
-			skill->SetVisible(visible);
+			sp->SetVisible(visible);
 		}
 	}
 
