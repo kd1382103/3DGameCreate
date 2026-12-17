@@ -73,12 +73,6 @@ void PlayerStateIdle::Update(Player& owner)
 				std::make_unique<PlayerStateDash>()
 			);
 		}
-		else
-		{
-			owner.stateMachine->ChangeState(
-				std::make_unique<PlayerStateWalk>()
-			);
-		}
 		return;
 	}
 }
@@ -207,36 +201,10 @@ void PlayerStateMove::Update(Player& owner)
 	//========================================
 	// 移動
 	//========================================
-	const float moveSpeed =
-		owner.m_running
-		? owner.m_runSpeed
-		: owner.m_walkSpeed;
-
 	owner.m_nowPos +=
 		owner.m_dir *
-		moveSpeed *
+		owner.m_runSpeed *
 		scaledFrameScale;
-}
-
-//==============================================================
-// Walk
-//==============================================================
-void PlayerStateWalk::Enter(Player& owner)
-{
-	owner.PlayAnimationAuto("Walk", true);
-}
-
-void PlayerStateWalk::Update(Player& owner)
-{
-	if (owner.m_running)
-	{
-		owner.stateMachine->ChangeState(
-			std::make_unique<PlayerStateDash>()
-		);
-		return;
-	}
-
-	PlayerStateMove::Update(owner);
 }
 
 //==============================================================
@@ -249,14 +217,6 @@ void PlayerStateDash::Enter(Player& owner)
 
 void PlayerStateDash::Update(Player& owner)
 {
-	if (!owner.m_running)
-	{
-		owner.stateMachine->ChangeState(
-			std::make_unique<PlayerStateWalk>()
-		);
-		return;
-	}
-
 	PlayerStateMove::Update(owner);
 }
 

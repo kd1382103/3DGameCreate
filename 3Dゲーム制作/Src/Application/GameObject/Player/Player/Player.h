@@ -88,7 +88,7 @@ public:
 	//========================================
 	// 攻撃判定
 	//========================================
-	void DoAttackHitCheckMulti(float range, float width, int damage, float knockBackRate ,bool bossHitAnimation = false);
+	void DoAttackHitCheckMulti(float range, float width, int damage, float knockBackRate, bool bossHitAnimation = false);
 
 	//必殺技用
 	void DoUltimateHitCheck(float range, float width, int damage, float knockBackRate);
@@ -301,7 +301,6 @@ public:
 	//========================================
 	// 移動速度
 	//========================================
-	float m_walkSpeed = 0.08f;
 	float m_runSpeed = 0.15f;
 
 	//========================================
@@ -316,7 +315,7 @@ public:
 	//========================================
 	// 必殺技
 	//========================================
-	
+
 	//必殺技ポイント
 	float m_ultimateEnergyMax = 500.0f;
 	float m_ultimateEnergy = 0.0f;
@@ -413,7 +412,7 @@ private:
 	// 必殺技ポイント表示
 	//========================================
 	bool m_ultimatePointVisible = true;
-	
+
 	//========================================
 	// デバッグ用攻撃範囲
 	//========================================

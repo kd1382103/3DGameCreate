@@ -111,9 +111,7 @@ public:
 		float radius
 	) const;
 
-	//テスト用
-	//void TestFrustum();
-
+	
 protected:
 	// カメラ回転用角度
 	Math::Vector3								m_DegAng		= Math::Vector3::Zero;

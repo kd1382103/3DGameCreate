@@ -15,7 +15,7 @@ public:
 	void FinishAttack(Player& owner);
 
 protected:
-	
+
 	void EnterAttack(Player& owner);
 
 	void UpdateAttack(
@@ -23,7 +23,7 @@ protected:
 		float t
 	);
 
-	
+
 };
 
 //==============================================================
@@ -42,14 +42,6 @@ public:
 class PlayerStateMove : public StateBase<Player>
 {
 public:
-	void Update(Player& owner) override;
-};
-
-// 歩き
-class PlayerStateWalk : public PlayerStateMove
-{
-public:
-	void Enter(Player& owner) override;
 	void Update(Player& owner) override;
 };
 

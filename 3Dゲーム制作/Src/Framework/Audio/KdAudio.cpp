@@ -359,7 +359,7 @@ void KdAudioManager::LoadVolumeSettings()
 	}
 }
 
-//9/9追加
+//追加
 float KdAudioManager::GetAppliedVolume(SoundType type) const
 {
 	switch (type)

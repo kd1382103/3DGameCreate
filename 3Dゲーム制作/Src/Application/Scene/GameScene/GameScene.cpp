@@ -62,14 +62,14 @@ void GameScene::Event()
 	//=======================================
 	// ゲーム開始演出
 	//=======================================
-	if (!m_startLandingFinished)
+	if (!m_start)
 	{
 		if (m_player &&
 			m_player->stateMachine->IsCurrent<PlayerStateLanding>())
 		{
 			if (m_player->m_animator.IsAnimationEnd())
 			{
-				m_startLandingFinished = true;
+				m_start = true;
 			}
 		}
 
@@ -220,12 +220,6 @@ void GameScene::InitSetting()
 	m_settingUI = std::make_shared<SettingUI>();
 	m_settingUI->Init();
 	AddObject(m_settingUI);
-
-	//=======================================
-	// TAB設定アイコン
-	//=======================================
-	//std::shared_ptr m_settingIconTex = std::make_shared<KdTexture>();
-	//m_settingIconTex->Load("Asset/Textures/UI/Setting/SettingIcon.png");
 }
 
 void GameScene::InitAudio()
@@ -485,6 +479,7 @@ void GameScene::UpdateGameFlow()
 		m_timeManager &&
 		m_timeManager->IsRunning())
 	{
+		//実際の経過時間を取得して更新
 		m_timeManager->Update(
 			Application::Instance().GetDeltaTime()
 		);
