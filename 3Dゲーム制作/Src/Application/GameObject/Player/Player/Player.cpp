@@ -591,6 +591,146 @@ void Player::DrawDebug()
 	//		m_debugUltimateWidth);
 	//}
 
+	////========================================
+	//// Playerのカプセルコライダー
+	////========================================
+	//if (m_pDebugWire)
+	//{
+	//	const float radius = 0.3f;
+	//	const int detail = 16;
+
+	//	// カプセルの上下の球の中心
+	//	Math::Vector3 start =
+	//		m_nowPos + Math::Vector3(0, 0.5f, 0);
+
+	//	Math::Vector3 end =
+	//		m_nowPos + Math::Vector3(0, 1.5f, 0);
+
+	//	// 円を描画する
+	//	auto DrawRing = [&](const Math::Vector3& center,
+	//		float yOffset, float ringRadius)
+	//		{
+	//			Math::Vector3 prev =
+	//				center + Math::Vector3(ringRadius, yOffset, 0);
+
+	//			for (int i = 1; i <= detail; ++i)
+	//			{
+	//				float angle =
+	//					DirectX::XM_2PI * i / detail;
+
+	//				Math::Vector3 current =
+	//					center + Math::Vector3(
+	//						cosf(angle) * ringRadius,
+	//						yOffset,
+	//						sinf(angle) * ringRadius
+	//					);
+
+	//				m_pDebugWire->AddDebugLine(
+	//					prev, current, DebugCyan
+	//				);
+
+	//				prev = current;
+	//			}
+	//		};
+
+	//	//========================================
+	//	// 円柱部分
+	//	//========================================
+	//	for (int i = 0; i < 8; ++i)
+	//	{
+	//		float angle =
+	//			DirectX::XM_2PI * i / 8.0f;
+
+	//		Math::Vector3 offset(
+	//			cosf(angle) * radius,
+	//			0,
+	//			sinf(angle) * radius
+	//		);
+
+	//		m_pDebugWire->AddDebugLine(
+	//			start + offset,
+	//			end + offset,
+	//			DebugCyan
+	//		);
+	//	}
+
+	//	// 円柱の上下の境界円
+	//	DrawRing(start, 0.0f, radius);
+	//	DrawRing(end, 0.0f, radius);
+
+	//	//========================================
+	//	// 上下の半球
+	//	//========================================
+	//	const int hemisphereDetail = 4;
+
+	//	for (int i = 1; i <= hemisphereDetail; ++i)
+	//	{
+	//		float angle =
+	//			DirectX::XM_PIDIV2 * i / hemisphereDetail;
+
+	//		float ringRadius =
+	//			sinf(angle) * radius;
+
+	//		float height =
+	//			cosf(angle) * radius;
+
+	//		// 下側の半球
+	//		DrawRing(start, -height, ringRadius);
+
+	//		// 上側の半球
+	//		DrawRing(end, height, ringRadius);
+	//	}
+
+	//	//========================================
+	//	// 半球の縦方向の線
+	//	//========================================
+	//	for (int i = 0; i < 8; ++i)
+	//	{
+	//		float angle =
+	//			DirectX::XM_2PI * i / 8.0f;
+
+	//		float x = cosf(angle) * radius;
+	//		float z = sinf(angle) * radius;
+
+	//		Math::Vector3 bottomPrev =
+	//			start + Math::Vector3(0, -radius, 0);
+
+	//		Math::Vector3 topPrev =
+	//			end + Math::Vector3(0, radius, 0);
+
+	//		for (int j = 1; j <= hemisphereDetail; ++j)
+	//		{
+	//			float theta =
+	//				DirectX::XM_PIDIV2 * j / hemisphereDetail;
+
+	//			Math::Vector3 bottomCurrent =
+	//				start + Math::Vector3(
+	//					x * sinf(theta),
+	//					-radius * cosf(theta),
+	//					z * sinf(theta)
+	//				);
+
+	//			Math::Vector3 topCurrent =
+	//				end + Math::Vector3(
+	//					x * sinf(theta),
+	//					radius * cosf(theta),
+	//					z * sinf(theta)
+	//				);
+
+	//			m_pDebugWire->AddDebugLine(
+	//				bottomPrev, bottomCurrent, DebugCyan
+	//			);
+
+	//			m_pDebugWire->AddDebugLine(
+	//				topPrev, topCurrent, DebugCyan
+	//			);
+
+	//			bottomPrev = bottomCurrent;
+	//			topPrev = topCurrent;
+	//		}
+	//	}
+	//}
+
 	////---------------------------------------
 	//// デバッグワイヤー描画
 	////---------------------------------------

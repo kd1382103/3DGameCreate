@@ -47,6 +47,14 @@ void EnemyBaseStateMove::Update(EnemyBase& owner)
 	auto player = owner.m_wpPlayer.lock();
 	if (!player) return;
 
+	// 出現中・死亡中・ゲーム終了状態なら移動しない
+	if (owner.IsResolving() ||
+		owner.IsDying() ||
+		owner.m_isGameEnd)
+	{
+		return;
+	}
+
 	//==========================================================
 	// ① Playerへ向かう基本の追跡方向
 	//==========================================================
@@ -63,39 +71,155 @@ void EnemyBaseStateMove::Update(EnemyBase& owner)
 	dir.Normalize();
 
 	//==========================================================
-	// ② 敵同士の接近回避
+	// ② 正面・左右の障害物検知
+	//==========================================================
+
+	// レイの長さ
+	const float rayRange = 1.5f;
+
+	// 左右のレイの角度
+	const float rayAngle =
+		DirectX::XMConvertToRadians(45.0f);
+
+	// レイの始点（3方向共通）
+	Math::Vector3 rayPos = owner.m_nowPos;
+	rayPos.y += 0.8f;
+
+	// レイの方向を回転させる
+	auto RotateDirection =
+		[](const Math::Vector3& direction, float angle)
+		{
+			Math::Vector3 result;
+
+			float s = sinf(angle);
+			float c = cosf(angle);
+
+			result.x = direction.x * c - direction.z * s;
+			result.y = 0.0f;
+			result.z = direction.x * s + direction.z * c;
+
+			result.Normalize();
+
+			return result;
+		};
+
+	// レイが障害物に当たったか調べる
+	auto IsHitObstacle =
+		[&](const Math::Vector3& rayDir)
+		{
+			KdCollider::RayInfo rayInfo;
+
+			rayInfo.m_pos = rayPos;
+			rayInfo.m_dir = rayDir;
+			rayInfo.m_range = rayRange;
+			rayInfo.m_type = KdCollider::TypeBump;
+
+			std::list<KdCollider::CollisionResult> results;
+
+			for (auto& obj : SceneManager::Instance().GetObjList())
+			{
+				if (obj.get() == &owner) continue;
+
+				obj->Intersects(rayInfo, &results);
+			}
+
+			return !results.empty();
+		};
+
+	// 正面・左右の方向
+	Math::Vector3 forwardDir = dir;
+	Math::Vector3 leftDir =
+		RotateDirection(dir, -rayAngle);
+	Math::Vector3 rightDir =
+		RotateDirection(dir, rayAngle);
+
+	// 3方向の衝突判定
+	bool hitForward = IsHitObstacle(forwardDir);
+	bool hitLeft = IsHitObstacle(leftDir);
+	bool hitRight = IsHitObstacle(rightDir);
+
+	//==========================================================
+	// ③ 障害物回避方向の決定
+	//==========================================================
+
+	// 新しく回避を開始する敵に左右を交互に割り当てる
+	static int nextAvoidDirection = -1;
+
+	Math::Vector3 moveDir = dir;
+
+	if (hitForward)
+	{
+		// 回避開始時だけ方向を決定
+		if (!owner.m_isAvoidingObstacle)
+		{
+			if (!hitLeft && hitRight)
+			{
+				// 左だけ通れる
+				owner.m_obstacleAvoidDirection = -1;
+			}
+			else if (hitLeft && !hitRight)
+			{
+				// 右だけ通れる
+				owner.m_obstacleAvoidDirection = 1;
+			}
+			else if (!hitLeft && !hitRight)
+			{
+				// 両方通れる場合は敵ごとに交互に選択
+				owner.m_obstacleAvoidDirection =
+					nextAvoidDirection;
+
+				nextAvoidDirection *= -1;
+			}
+			else
+			{
+				// 左右とも塞がっている
+				owner.m_obstacleAvoidDirection = 0;
+			}
+
+			if (owner.m_obstacleAvoidDirection != 0)
+			{
+				// 回避方向を保存
+				owner.m_obstacleAvoidMoveDir =
+					owner.m_obstacleAvoidDirection < 0
+					? leftDir
+					: rightDir;
+
+				owner.m_isAvoidingObstacle = true;
+			}
+		}
+	}
+	else
+	{
+		// 正面が通れるようになったら回避終了
+		owner.m_isAvoidingObstacle = false;
+		owner.m_obstacleAvoidDirection = 0;
+		owner.m_obstacleAvoidMoveDir =
+			Math::Vector3::Zero;
+	}
+
+	// 回避中は保存した方向を維持
+	if (owner.m_isAvoidingObstacle)
+	{
+		moveDir = owner.m_obstacleAvoidMoveDir;
+	}
+
+	//==========================================================
+	// ④ 敵同士の接近回避
 	//==========================================================
 	const float avoidStartDistance = 2.5f;
 	const float avoidFullDistance = 1.5f;
-	const float avoidStrength = 1.0f;
 
 	Math::Vector3 avoidDir = Math::Vector3::Zero;
 
-	// 自分が出現中・死亡中・ゲーム終了状態なら回避しない
-	if (owner.IsResolving() ||
-		owner.IsDying() ||
-		owner.m_isGameEnd)
-	{
-		return;
-	}
-
 	for (auto& obj : SceneManager::Instance().GetObjList())
 	{
-		// 自分自身は除外
-		if (obj.get() == &owner)
-		{
-			continue;
-		}
+		if (obj.get() == &owner) continue;
 
 		auto other =
 			std::dynamic_pointer_cast<EnemyBase>(obj);
 
-		if (!other)
-		{
-			continue;
-		}
+		if (!other) continue;
 
-		// 出現中・死亡中・ゲーム終了状態の敵は除外
 		if (other->IsResolving() ||
 			other->IsDying() ||
 			other->m_isGameEnd)
@@ -103,7 +227,6 @@ void EnemyBaseStateMove::Update(EnemyBase& owner)
 			continue;
 		}
 
-		// 敵同士の水平距離と方向
 		Math::Vector3 away =
 			owner.m_nowPos - other->m_nowPos;
 
@@ -111,16 +234,13 @@ void EnemyBaseStateMove::Update(EnemyBase& owner)
 
 		float distance = away.Length();
 
-		// 一定距離より遠ければ無視
 		if (distance >= avoidStartDistance)
 		{
 			continue;
 		}
 
-		// 同じ位置にいる場合も方向を作る
 		if (distance < 0.001f)
 		{
-			// 敵ごとに左右の回避方向を固定する
 			Math::Vector3 right =
 				owner.GetForward().Cross(
 					Math::Vector3(0, 1, 0)
@@ -144,22 +264,17 @@ void EnemyBaseStateMove::Update(EnemyBase& owner)
 			away /= distance;
 		}
 
-		// 2.5fから1.5fに近づくほど回避を強める
 		float t =
 			(avoidStartDistance - distance) /
 			(avoidStartDistance - avoidFullDistance);
 
 		t = std::clamp(t, 0.0f, 1.0f);
 
-		// 近い敵ほど強く離れる
 		avoidDir += away * t;
 	}
 
-	//==========================================================
-	// ③ 追跡方向と回避方向を合成
-	//==========================================================
-	Math::Vector3 moveDir =
-		dir + avoidDir * avoidStrength;
+	// 追跡・障害物回避と敵同士の回避を合成
+	moveDir += avoidDir;
 
 	moveDir.y = 0.0f;
 
@@ -173,50 +288,48 @@ void EnemyBaseStateMove::Update(EnemyBase& owner)
 	}
 
 	//==========================================================
-	// ④ 回転：合成した移動方向を向く
+	// ⑤ 回転：移動方向を向く
 	//==========================================================
+	Math::Vector3 nowDir = owner.GetForward();
+	nowDir.y = 0.0f;
+
+	if (nowDir.LengthSquared() > 0.0001f)
 	{
-		Math::Vector3 nowDir = owner.GetForward();
-		nowDir.y = 0.0f;
+		nowDir.Normalize();
 
-		if (nowDir.LengthSquared() > 0.0001f)
-		{
-			nowDir.Normalize();
-
-			float dot =
-				std::clamp(
-					nowDir.Dot(moveDir),
-					-1.0f,
-					1.0f
-				);
-
-			float angle = acos(dot);
-
-			Math::Vector3 cross =
-				nowDir.Cross(moveDir);
-
-			if (cross.y < 0.0f)
-			{
-				angle = -angle;
-			}
-
-			float rotSpeed =
-				DirectX::XMConvertToRadians(
-					owner.m_rotationSpeedDeg
-				) * dt;
-
-			angle = std::clamp(
-				angle,
-				-rotSpeed,
-				rotSpeed
+		float dot =
+			std::clamp(
+				nowDir.Dot(moveDir),
+				-1.0f,
+				1.0f
 			);
 
-			owner.m_angleY += angle;
+		float angle = acos(dot);
+
+		Math::Vector3 cross =
+			nowDir.Cross(moveDir);
+
+		if (cross.y < 0.0f)
+		{
+			angle = -angle;
 		}
+
+		float rotSpeed =
+			DirectX::XMConvertToRadians(
+				owner.m_rotationSpeedDeg
+			) * dt;
+
+		angle = std::clamp(
+			angle,
+			-rotSpeed,
+			rotSpeed
+		);
+
+		owner.m_angleY += angle;
 	}
 
 	//==========================================================
-	// ⑤ 移動：Player追跡を継続
+	// ⑥ 移動
 	//==========================================================
 	owner.m_nowPos +=
 		moveDir * owner.m_moveSpeed * dt;

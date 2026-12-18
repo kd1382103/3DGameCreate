@@ -6,8 +6,6 @@ class StateBase
 {
 public:
 
-	//派生クラスのデストラクタから基底クラスのデストラクタまで、
-	//正しく呼び出すためにvirtualをつける
 	virtual ~StateBase() = default;
 
 	virtual void Enter(TOwner&) {};
@@ -22,12 +20,6 @@ class StateMachineParameter
 {
 public:
 	static constexpr float KnockBackPower = 1.0f;
-	//constexpr指定子：コンパイル時に値を確定できる定数や関数を指定するためのキーワード指定子
-
-	//const指定子も定数を表すキーワードでどちらも値を変更はできない
-
-	//constexprの場合はコンパイル時に値を確定することも要求し、
-	//ヘッダー内だけで済むためこちらを採用
 };
 
 template<class TOwner>
